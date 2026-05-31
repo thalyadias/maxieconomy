@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MaxiEconomy · Jaguá Frangos</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+:root{
+  --az:#0D3B6E;--azm:#1A5FAD;--azcl:#E8F0FB;
+  --vd:#0B5E3E;--vdm:#1A8C5C;--vdcl:#E4F5ED;
+  --am:#7A4500;--amcl:#FEF3E2;
+  --ci:#F7F6F3;--cbd:#E2E0D8;
+  --pr:#111110;--tx:#2C2B29;--mt:#6B6964;--br:#FFFFFF;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:#F4F2EE;color:var(--tx);font-size:15px;line-height:1.6;-webkit-text-size-adjust:100%;overflow-x:hidden}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:200;background:var(--az)}
+.nav-inner{display:flex;align-items:center;gap:8px;padding:0 1rem;height:48px;max-width:1100px;margin:0 auto}
+.nav-brand{color:#fff;font-weight:600;font-size:12px;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;flex-shrink:0}
+.nav-badge{font-size:9px;background:#1A8C5C;color:#fff;padding:2px 6px;border-radius:20px;margin-left:4px}
+.nav-links{display:flex;gap:1px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;flex:1}
+.nav-links::-webkit-scrollbar{display:none}
+.nav-links a{color:rgba(255,255,255,.65);font-size:11px;padding:5px 7px;border-radius:5px;text-decoration:none;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+
+/* SLIDES */
+.slide{min-height:100vh;padding:68px 0 48px;display:flex;align-items:flex-start;justify-content:center}
+.slide.center{align-items:center}
+.slide:nth-child(even){background:#fff}
+.slide:nth-child(odd){background:#F4F2EE}
+.s0{background:var(--az)!important}
+.inner{width:100%;max-width:900px;padding:2rem 1.25rem;margin:0 auto}
+
+/* TIPO */
+.eye{font-size:11px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--mt);margin-bottom:8px}
+.eye.lt{color:rgba(255,255,255,.5)}
+h1{font-family:'DM Serif Display',serif;font-size:clamp(1.9rem,6vw,3.2rem);line-height:1.15;color:var(--pr)}
+h1.wh{color:#fff}
+h2{font-family:'DM Serif Display',serif;font-size:clamp(1.4rem,4vw,2.1rem);line-height:1.2;color:var(--pr);margin-bottom:.75rem}
+.lead{font-size:clamp(13px,2.5vw,16px);color:var(--mt);line-height:1.7;margin-bottom:1.25rem}
+.sm{font-size:12px;color:var(--mt);line-height:1.6}
+
+/* CARDS */
+.card{background:#fff;border:1px solid var(--cbd);border-radius:12px;padding:1.1rem 1.25rem}
+.card.dk{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.12)}
+
+/* METRICS */
+.mts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:1.25rem 0}
+.mt-card{background:var(--ci);border-radius:10px;padding:.875rem 1rem}
+.mt-card.dk{background:rgba(255,255,255,.08)}
+.mt-l{font-size:11px;color:var(--mt);margin-bottom:3px}
+.mt-l.lt{color:rgba(255,255,255,.55)}
+.mt-v{font-size:1.6rem;font-weight:600;color:var(--pr);line-height:1.1}
+.mt-v.wh{color:#fff}
+.mt-v.gn{color:var(--vdm)}
+.mt-s{font-size:11px;color:var(--mt);margin-top:2px}
+.mt-s.lt{color:rgba(255,255,255,.45)}
+
+/* BADGES */
+.bdg{display:inline-flex;align-items:center;font-size:11px;font-weight:500;padding:2px 8px;border-radius:20px}
+.bvd{background:var(--vdcl);color:var(--vd)}
+.baz{background:var(--azcl);color:var(--azm)}
+.bam{background:var(--amcl);color:var(--am)}
+.bgr{background:var(--cbd);color:var(--mt)}
+
+/* GRID — mobile first */
+.g2{display:grid;grid-template-columns:1fr;gap:14px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.oport-grid{display:grid;grid-template-columns:1fr;gap:12px;margin-top:1.25rem}
+.pilares{display:grid;grid-template-columns:1fr;gap:10px}
+.tl-wrap{display:grid;grid-template-columns:1fr;gap:20px}
+.capa-g{display:grid;grid-template-columns:1fr;gap:1.5rem}
+
+/* Desktop */
+@media(min-width:680px){
+  .g2{grid-template-columns:1fr 1fr}
+  .oport-grid{grid-template-columns:1fr 1fr}
+  .pilares{grid-template-columns:1fr 1fr}
+  .tl-wrap{grid-template-columns:1fr 1.2fr}
+  .capa-g{grid-template-columns:1fr 1fr;align-items:center;min-height:75vh}
+  .mts{grid-template-columns:repeat(4,1fr)}
+}
+@media(min-width:900px){
+  .g3{grid-template-columns:repeat(3,1fr)}
+}
+@media(max-width:899px){
+  .g3{grid-template-columns:1fr 1fr}
+}
+@media(max-width:479px){
+  .g3{grid-template-columns:1fr 1fr}
+  .inner{padding:1.5rem 1rem}
+}
+
+/* CHECKS */
+.ck{list-style:none;display:flex;flex-direction:column;gap:7px}
+.ck li{display:flex;gap:9px;align-items:flex-start;font-size:13px}
+.ck li::before{content:'✓';color:var(--vdm);font-weight:700;flex-shrink:0;margin-top:1px}
+
+/* TABLE */
+table{width:100%;border-collapse:collapse;font-size:12px}
+thead th{font-size:10px;font-weight:600;color:var(--mt);text-transform:uppercase;letter-spacing:.05em;padding:7px 6px;border-bottom:1px solid var(--cbd);text-align:left;white-space:nowrap;background:#fff}
+tbody td{padding:7px 6px;border-bottom:1px solid var(--ci);color:var(--tx);vertical-align:middle}
+tbody tr:last-child td{border-bottom:none}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.bld{font-weight:600;color:var(--pr)}
+.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* BAR */
+.barw{background:var(--cbd);border-radius:3px;height:5px}
+.barf{height:100%;border-radius:3px}
+
+/* OPORT */
+.ocard{border-radius:10px;padding:1.1rem;border:1px solid var(--cbd);background:#fff}
+.ocard.dest{border-color:var(--azm);border-width:2px}
+.on-n{font-family:'DM Serif Display',serif;font-size:1.8rem;color:var(--azm);line-height:1;margin-bottom:3px}
+.ol{font-size:13px;font-weight:600;color:var(--pr);margin-bottom:3px}
+.od{font-size:12px;color:var(--mt);line-height:1.5}
+.of{font-size:12px;font-weight:600;color:var(--vdm);margin-top:7px}
+
+/* PILARES */
+.pil{border-radius:0 10px 10px 0;padding:1rem;border:1px solid var(--cbd);border-left-width:3px}
+.pn{font-size:10px;font-weight:700;color:var(--mt);text-transform:uppercase;letter-spacing:.08em;margin-bottom:3px}
+.pt{font-size:13px;font-weight:600;color:var(--pr);margin-bottom:2px}
+.pd{font-size:11px;color:var(--mt);line-height:1.5}
+.pf{font-size:11px;font-weight:600;color:var(--vdm);margin-top:5px}
+
+/* TIMELINE */
+.tl{display:flex;flex-direction:column}
+.tl-it{display:flex;gap:12px}
+.tl-l{display:flex;flex-direction:column;align-items:center;min-width:28px}
+.tl-dot{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0}
+.daz{background:var(--azcl);color:var(--azm)}
+.dvd{background:var(--vdcl);color:var(--vdm)}
+.dam{background:var(--amcl);color:var(--am)}
+.tl-line{width:1px;flex:1;background:var(--cbd);margin:3px 0;min-height:18px}
+.tl-c{padding:2px 0 16px}
+.tl-d{font-size:10px;font-weight:600;color:var(--mt);text-transform:uppercase;letter-spacing:.06em;margin-bottom:1px}
+.tl-t{font-size:13px;font-weight:600;color:var(--pr);margin-bottom:2px}
+.tl-desc{font-size:11px;color:var(--mt);line-height:1.5}
+
+/* ABC */
+.abc-filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.abc-btn{font-size:12px;padding:7px 14px;border:1px solid var(--cbd);border-radius:20px;background:#fff;color:var(--mt);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:all .15s;-webkit-appearance:none;appearance:none;font-family:inherit;touch-action:manipulation}
+.abc-btn.ativo{background:var(--az);color:#fff;border-color:var(--az)}
+.abc-search{width:100%;padding:10px 14px;border:1px solid var(--cbd);border-radius:8px;font-size:14px;font-family:'DM Sans',sans-serif;margin-bottom:10px;color:var(--tx);-webkit-appearance:none;appearance:none}
+.abc-search:focus{outline:2px solid var(--azm);outline-offset:1px;border-color:transparent}
+.abc-info{font-size:11px;color:var(--mt);margin-bottom:8px}
+.abc-scroll{max-height:400px;overflow-y:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--cbd);border-radius:8px}
+.cv-a{background:#EAF3DE;color:#3B6D11;font-size:10px;font-weight:700;padding:1px 6px;border-radius:10px;white-space:nowrap}
+.cv-b{background:#E6F1FB;color:#185FA5;font-size:10px;font-weight:700;padding:1px 6px;border-radius:10px;white-space:nowrap}
+.cv-c{background:#FEF3E2;color:#7A4500;font-size:10px;font-weight:700;padding:1px 6px;border-radius:10px;white-space:nowrap}
+
+/* CAPA */
+.cbdg{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:1.25rem}
+.cbdg span{font-size:11px;padding:3px 9px;border-radius:20px;border:1px solid rgba(255,255,255,.2);color:rgba(255,255,255,.7)}
+.cstat{padding:.9rem 1.1rem;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:10px;margin-bottom:8px}
+
+.qa-item{padding:9px 11px;background:var(--azcl);border-radius:8px;margin-bottom:7px}
+.qa-title{font-size:11px;font-weight:600;color:var(--az);margin-bottom:2px}
+.qa-desc{font-size:11px;color:var(--azm)}
+
+hr.dv{border:none;border-top:1px solid var(--cbd);margin:1.1rem 0}
+</style>
+</head>
+<body>
+
+<nav>
+<div class="nav-inner">
+  <span class="nav-brand">Maxiplast <span class="nav-badge">Confidencial</span></span>
+  <div class="nav-links">
+    <a href="#capa">Início</a>
+    <a href="#cliente">Cliente</a>
+    <a href="#oport">Oportunidades</a>
+    <a href="#gc">Guarda-Chuva</a>
+    <a href="#familias">Famílias</a>
+    <a href="#pilares">Pilares</a>
+    <a href="#abc">Curva ABC</a>
+    <a href="#passos">Próximos</a>
+  </div>
+</div>
+</nav>
+
+<!-- CAPA -->
+<section class="slide s0 center" id="capa">
+<div class="inner">
+<div class="capa-g">
+  <div>
+    <div class="cbdg">
+      <span>Reunião Interna · 01/06/2026</span>
+      <span>Confidencial</span>
+    </div>
+    <div class="eye lt">Projeto Estratégico</div>
+    <h1 class="wh" style="margin-bottom:1rem">MaxiEconomy<br><em style="opacity:.8">Jaguá Frangos</em></h1>
+    <p style="color:rgba(255,255,255,.65);font-size:clamp(13px,2.5vw,16px);line-height:1.7;margin-bottom:1.25rem">Diagnóstico de oportunidades para redução de custo operacional e reestruturação do modelo de fornecimento.</p>
+    <p style="font-size:12px;color:rgba(255,255,255,.5)">Preparado por <strong style="color:#fff">Thalya · Representante Maxiplast</strong></p>
+  </div>
+  <div>
+    <div class="cstat"><div style="font-size:11px;color:rgba(255,255,255,.45);margin-bottom:3px">Faturamento analisado</div><div style="font-size:1.8rem;font-weight:700;color:#fff">R$ 21,9M</div><div style="font-size:11px;color:rgba(255,255,255,.4)">Histórico 2025–2026</div></div>
+    <div class="cstat"><div style="font-size:11px;color:rgba(255,255,255,.45);margin-bottom:3px">Escopo de otimização mapeado</div><div style="font-size:1.8rem;font-weight:700;color:#5DCAA5">R$ 10,9M</div><div style="font-size:11px;color:rgba(255,255,255,.4)">4 frentes de atuação</div></div>
+    <div class="cstat"><div style="font-size:11px;color:rgba(255,255,255,.45);margin-bottom:3px">Unidades atendidas</div><div style="font-size:1.8rem;font-weight:700;color:#fff">5</div><div style="font-size:11px;color:rgba(255,255,255,.4)">Jaguapitã · Palmeiras GO · Rondon · Arapongas · Ipuaçu</div></div>
+    <div class="cstat"><div style="font-size:11px;color:rgba(255,255,255,.45);margin-bottom:3px">Reunião com Jaguá Frangos</div><div style="font-size:1.3rem;font-weight:700;color:#fff">Quarta · 03/06/2026</div><div style="font-size:11px;color:rgba(255,255,255,.4)">Jaguá + P&D + PCP + Produção Maxi</div></div>
+  </div>
+</div>
+</div>
+</section>
+
+<!-- CLIENTE -->
+<section class="slide" id="cliente">
+<div class="inner">
+  <div class="eye">Diagnóstico · Camada 1</div>
+  <h2>Radiografia do cliente</h2>
+  <div class="mts">
+    <div class="mt-card"><div class="mt-l">Faturamento total</div><div class="mt-v">R$ 21,9M</div><div class="mt-s">Histórico disponível</div></div>
+    <div class="mt-card"><div class="mt-l">SKUs únicos</div><div class="mt-v">161</div><div class="mt-s">5 unidades</div></div>
+    <div class="mt-card"><div class="mt-l">Pedidos</div><div class="mt-v">560</div><div class="mt-s">~30 por mês</div></div>
+    <div class="mt-card"><div class="mt-l">Ticket médio</div><div class="mt-v">R$ 38K</div><div class="mt-s">Por pedido</div></div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div style="font-size:11px;font-weight:600;color:var(--mt);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px">Por unidade</div>
+      <div class="tbl-wrap">
+        <table><thead><tr><th>Unidade</th><th>Região</th><th class="num">R$K</th><th class="num">%</th></tr></thead>
+        <tbody>
+          <tr><td class="bld">Jaguapitã</td><td><span class="bdg baz">PR</span></td><td class="num bld">10.036</td><td class="num">45,1%</td></tr>
+          <tr><td class="bld">Palmeiras GO</td><td><span class="bdg baz">GO</span></td><td class="num bld">7.855</td><td class="num">35,3%</td></tr>
+          <tr><td>Rondon</td><td><span class="bdg bgr">PR</span></td><td class="num">1.651</td><td class="num">7,4%</td></tr>
+          <tr><td>Arapongas</td><td><span class="bdg bgr">PR</span></td><td class="num">1.410</td><td class="num">6,3%</td></tr>
+          <tr><td>Ipuaçu</td><td><span class="bdg bam">SC</span></td><td class="num">1.316</td><td class="num">5,9%</td></tr>
+        </tbody></table>
+      </div>
+      <p class="sm" style="margin-top:8px">* ICMS: PR+GO = 4% desde 04/03/26 · SC = 12%</p>
+    </div>
+    <div class="card">
+      <div style="font-size:11px;font-weight:600;color:var(--mt);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px">Curva ABC</div>
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <div><div style="display:flex;justify-content:space-between;margin-bottom:4px;flex-wrap:wrap;gap:4px"><span style="font-size:12px;font-weight:600">Curva A · <span class="bdg bvd">45 itens</span></span><span style="font-size:12px;font-weight:600">R$ 17,5M · 80%</span></div><div class="barw"><div class="barf" style="width:80%;background:var(--vdm)"></div></div></div>
+        <div><div style="display:flex;justify-content:space-between;margin-bottom:4px;flex-wrap:wrap;gap:4px"><span style="font-size:12px;font-weight:600">Curva B · <span class="bdg baz">53 itens</span></span><span style="font-size:12px;font-weight:600">R$ 3,3M · 15%</span></div><div class="barw"><div class="barf" style="width:15%;background:var(--azm)"></div></div></div>
+        <div><div style="display:flex;justify-content:space-between;margin-bottom:4px;flex-wrap:wrap;gap:4px"><span style="font-size:12px;font-weight:600">Curva C · <span class="bdg bam">63 itens</span></span><span style="font-size:12px;font-weight:600">R$ 1,1M · 5%</span></div><div class="barw"><div class="barf" style="width:5%;background:var(--am)"></div></div></div>
+      </div>
+      <div style="margin-top:12px;padding:9px;background:var(--amcl);border-radius:8px"><p class="sm" style="color:var(--am)"><strong>63 itens curva C</strong> — baixo giro, complexidade desproporcional. Potencial de racionalização a discutir com cliente.</p></div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:14px">
+    <div style="font-size:11px;font-weight:600;color:var(--mt);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px">Evolução mensal do faturamento (R$ mil)</div>
+    <div style="position:relative;height:180px"><canvas id="chartM"></canvas></div>
+  </div>
+</div>
+</section>
+
+<!-- OPORTUNIDADES -->
+<section class="slide" id="oport">
+<div class="inner">
+  <div class="eye">Diagnóstico · Visão Geral</div>
+  <h2>Mapa de oportunidades</h2>
+  <p class="lead">Quatro frentes identificadas com dados reais. Cada uma mobiliza uma área diferente da Maxi.</p>
+  <div class="oport-grid">
+    <div class="ocard dest"><div class="on-n">01</div><div class="ol">Guarda-Chuva por SKU idêntico</div><div class="od">13 itens comprados separados por 2–3 unidades. 1 pedido consolidado com faturamento programado.</div><div class="of">R$ 4,6M em escopo</div><div style="margin-top:7px;display:flex;gap:5px;flex-wrap:wrap"><span class="bdg bvd">Logística</span><span class="bdg bvd">Produção</span><span class="bdg bvd">Comercial</span></div></div>
+    <div class="ocard dest"><div class="on-n">02</div><div class="ol">Guarda-Chuva por família técnica</div><div class="od">Itens com mesmas specs de extrusão. 1 lote de matéria-prima abastece múltiplos SKUs com artes distintas.</div><div class="of">R$ 6,4M em escopo</div><div style="margin-top:7px;display:flex;gap:5px;flex-wrap:wrap"><span class="bdg baz">P&D</span><span class="bdg baz">Industrial</span><span class="bdg baz">Impressão</span></div></div>
+    <div class="ocard"><div class="on-n">03</div><div class="ol">Otimização de espessura (Gauge)</div><div class="od">Monocamada 0,006→0,004 confirmado. PE+PE 0,070 requer testes com P&D — cortes com pontas.</div><div class="of">R$ 4,3M em avaliação</div><div style="margin-top:7px;display:flex;gap:5px;flex-wrap:wrap"><span class="bdg baz">P&D</span><span class="bdg bam">Requer testes</span></div></div>
+    <div class="ocard"><div class="on-n">04</div><div class="ol">Racionalização de portfólio</div><div class="od">63 itens curva C = 5% do faturamento. Em aberto — palavra final é do cliente, pois ele quem usa a embalagem.</div><div class="of">63 itens · R$ 1,1M</div><div style="margin-top:7px"><span class="bdg bgr">A definir com Jaguá</span></div></div>
+  </div>
+  <div class="card" style="margin-top:14px;background:var(--az);border-color:var(--az)">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+      <div><p style="font-size:11px;color:rgba(255,255,255,.5);text-transform:uppercase;letter-spacing:.08em;margin-bottom:3px">Escopo total mapeado</p><p style="font-size:1.7rem;font-weight:700;color:#fff">R$ 10,9M</p></div>
+      <div><p style="font-size:11px;color:rgba(255,255,255,.5);margin-bottom:3px">% do faturamento Jaguá</p><p style="font-size:1.7rem;font-weight:700;color:#5DCAA5">49,8%</p></div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- GUARDA-CHUVA -->
+<section class="slide" id="gc">
+<div class="inner">
+  <div class="eye">Oportunidade 01</div>
+  <h2>Programa de Produção Compartilhada</h2>
+  <p class="lead">13 itens idênticos comprados separados pelas unidades da Jaguá. 1 pedido guarda-chuva com faturamento programado.</p>
+  <div class="g2">
+    <div class="card">
+      <div style="font-size:11px;font-weight:600;color:var(--mt);text-transform:uppercase;letter-spacing:.06em;margin-bottom:12px">Como funciona</div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <div style="display:flex;gap:10px;align-items:flex-start"><div style="width:25px;height:25px;border-radius:50%;background:var(--azcl);color:var(--azm);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0">1</div><div><div style="font-size:12px;font-weight:600">Programação trimestral</div><div class="sm">Jaguá envia consumo previsto de cada planta por item</div></div></div>
+        <div style="display:flex;gap:10px;align-items:flex-start"><div style="width:25px;height:25px;border-radius:50%;background:var(--azcl);color:var(--azm);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0">2</div><div><div style="font-size:12px;font-weight:600">Lote econômico único</div><div class="sm">Maxi produz 1 lote consolidado — sem setup repetido por unidade</div></div></div>
+        <div style="display:flex;gap:10px;align-items:flex-start"><div style="width:25px;height:25px;border-radius:50%;background:var(--azcl);color:var(--azm);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0">3</div><div><div style="font-size:12px;font-weight:600">Estoque na Maxi</div><div class="sm">Faturamento semanal/quinzenal conforme consumo de cada planta</div></div></div>
+      </div>
+      <hr class="dv">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <div style="background:var(--ci);border-radius:8px;padding:.7rem"><div class="sm">Pedidos hoje</div><div style="font-size:1.4rem;font-weight:700;color:var(--pr)">86</div></div>
+        <div style="background:var(--vdcl);border-radius:8px;padding:.7rem"><div class="sm" style="color:var(--vd)">No modelo</div><div style="font-size:1.4rem;font-weight:700;color:var(--vdm)">13</div></div>
+      </div>
+    </div>
+    <div>
+      <div class="card" style="margin-bottom:10px">
+        <div style="font-size:11px;font-weight:600;color:var(--mt);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px">Top itens consolidáveis</div>
+        <div class="tbl-wrap"><table>
+          <thead><tr><th>Produto</th><th>Un.</th><th class="num">R$K</th></tr></thead>
+          <tbody>
+            <tr><td class="bld">Saco PEAD azul interfolhado</td><td><span class="bdg bvd">3</span></td><td class="num bld">2.275</td></tr>
+            <tr><td>Coxinha da asa IQF 1kg</td><td><span class="bdg baz">2</span></td><td class="num">909</td></tr>
+            <tr><td>Coxa c/ osso (0200)</td><td><span class="bdg bvd">3</span></td><td class="num">302</td></tr>
+            <tr><td>Frango inteiro c/ miúdos</td><td><span class="bdg baz">2</span></td><td class="num">220</td></tr>
+            <tr><td>Peito sem pele (0404)</td><td><span class="bdg baz">2</span></td><td class="num">202</td></tr>
+            <tr><td>Asa MI PV (0101)</td><td><span class="bdg baz">2</span></td><td class="num">190</td></tr>
+            <tr><td style="color:var(--mt)">+ 7 itens menores</td><td></td><td class="num" style="color:var(--mt)">542</td></tr>
+          </tbody>
+        </table></div>
+        <div style="margin-top:8px;padding:8px;background:var(--vdcl);border-radius:8px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px"><span class="sm" style="color:var(--vd)">Total consolidável</span><span style="font-size:13px;font-weight:700;color:var(--vdm)">R$ 4.639K</span></div>
+      </div>
+      <div style="padding:10px;background:var(--amcl);border-radius:10px;border:1px solid #F5D5A0">
+        <p class="sm" style="font-weight:600;color:var(--am);margin-bottom:3px">Ponto de atenção</p>
+        <p class="sm" style="color:var(--am)">Diferenças de preço entre unidades para o mesmo item podem refletir reajustes temporais + diferença de ICMS por região. Verificar antes da quarta.</p>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- FAMÍLIAS TÉCNICAS -->
+<section class="slide" id="familias">
+<div class="inner">
+  <div class="eye">Oportunidade 02 · Conceito novo</div>
+  <h2>Guarda-Chuva por família técnica</h2>
+  <p class="lead">Itens com mesmas specs de extrusão compartilham 1 lote de matéria-prima. Diferenciação apenas na impressão.</p>
+  <div class="card" style="background:var(--az);border-color:var(--az);margin-bottom:14px">
+    <div class="g2" style="align-items:center">
+      <div><p style="font-size:11px;color:rgba(255,255,255,.5);text-transform:uppercase;letter-spacing:.08em;margin-bottom:7px">A lógica</p><p style="font-size:13px;color:#fff;line-height:1.7">A extrusora sabe: <strong>largura + espessura + estrutura.</strong> Itens com os mesmos parâmetros técnicos saem do mesmo tubo — diferenciação só na impressão.</p></div>
+      <div style="display:flex;flex-direction:column;gap:7px;margin-top:10px">
+        <div style="padding:9px;background:rgba(255,255,255,.07);border-radius:8px;font-size:12px;color:rgba(255,255,255,.8)"><strong style="color:#5DCAA5">Hoje:</strong> 6 SKUs da família = 6 setups de extrusora</div>
+        <div style="padding:9px;background:rgba(91,202,165,.15);border:1px solid rgba(91,202,165,.3);border-radius:8px;font-size:12px;color:rgba(255,255,255,.8)"><strong style="color:#5DCAA5">Proposta:</strong> 1 lote extrusão → bobina mãe → N impressões</div>
+      </div>
+    </div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div style="font-size:11px;font-weight:600;color:var(--mt);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px">Família exemplo: Filme Aberto PEBD 54,5×0,007mm</div>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Cód. Maxi</th><th>Produto</th><th class="num">R$K</th></tr></thead>
+        <tbody>
+          <tr><td style="font-size:10px;color:var(--mt)">80000801307</td><td>Coxinha da asa IQF 1kg</td><td class="num">909</td></tr>
+          <tr><td style="font-size:10px;color:var(--mt)">80000801306</td><td>Sassami IQF 1kg</td><td class="num">183</td></tr>
+          <tr><td style="font-size:10px;color:var(--mt)">80000801310</td><td>Meio do peito IQF 1kg</td><td class="num">137</td></tr>
+          <tr><td style="font-size:10px;color:var(--mt)">80000801309</td><td>Passarinho IQF 1kg</td><td class="num">137</td></tr>
+          <tr><td style="font-size:10px;color:var(--mt)">80000801308</td><td>Meio da asa IQF 1kg</td><td class="num">46</td></tr>
+          <tr><td style="font-size:10px;color:var(--mt)">80000801386</td><td>Meio da asa IQF (Palmeiras)</td><td class="num">46</td></tr>
+        </tbody>
+      </table></div>
+      <div style="margin-top:8px;padding:8px;background:var(--vdcl);border-radius:6px"><p class="sm" style="color:var(--vd)"><strong>6 produtos, 1 spec de extrusão.</strong> 1 lote abastece todos — cada um recebe sua arte.</p></div>
+    </div>
+    <div>
+      <div class="card" style="margin-bottom:10px">
+        <div style="font-size:11px;font-weight:600;color:var(--mt);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px">Top famílias mapeadas</div>
+        <div class="tbl-wrap"><table>
+          <thead><tr><th>Família</th><th class="num">SKUs</th><th class="num">Un.</th><th class="num">R$K</th></tr></thead>
+          <tbody>
+            <tr><td>PE+PE Lam 54,5×0,07</td><td class="num">9</td><td class="num">1</td><td class="num bld">3.510</td></tr>
+            <tr><td>PEAD 98×0,04</td><td class="num">2</td><td class="num"><span class="bdg bvd">4</span></td><td class="num bld">2.446</td></tr>
+            <tr><td>Film.Ab. 54,5×0,007</td><td class="num">6</td><td class="num"><span class="bdg bvd">2</span></td><td class="num bld">1.459</td></tr>
+            <tr><td>PEBD 48×0,04</td><td class="num">5</td><td class="num"><span class="bdg bvd">2</span></td><td class="num bld">897</td></tr>
+            <tr><td>PEBD 48×0,004</td><td class="num">3</td><td class="num"><span class="bdg bvd">3</span></td><td class="num bld">343</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+      <div style="padding:10px;background:var(--amcl);border-radius:10px;border:1px solid #F5D5A0">
+        <p class="sm" style="font-weight:600;color:var(--am);margin-bottom:4px">Perguntas para industrial</p>
+        <ul class="sm" style="color:var(--am);line-height:1.9;padding-left:14px">
+          <li>Extrusora suporta lotes maiores sem perda de qualidade?</li>
+          <li>Prazo de vida do material extrusado pré-impressão?</li>
+          <li>Possível intercalar SKUs da mesma família na fila?</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- PILARES -->
+<section class="slide" id="pilares">
+<div class="inner">
+  <div class="eye">Framework MaxiEconomy</div>
+  <h2>Os 8 pilares de análise</h2>
+  <p class="lead">Cada pilar é uma pergunta sobre o portfólio. Verde = dados disponíveis. Azul = requer levantamento interno.</p>
+  <div class="pilares">
+    <div class="pil" style="border-left-color:var(--vdm)"><div class="pn">01 · Gauge</div><div class="pt">Otimização de espessura</div><div class="pd">0,006→0,004 confirmado. PE+PE 0,07 requer testes com pontas.</div><div class="pf">R$ 4,3M · dados disponíveis</div></div>
+    <div class="pil" style="border-left-color:var(--azm)"><div class="pn">02 · Design</div><div class="pt">Arte e cores</div><div class="pd">Pantones podem ser eliminados? Cobertura pode reduzir?</div><div class="pf">Mapear com P&D + artes do cliente</div></div>
+    <div class="pil" style="border-left-color:var(--azm)"><div class="pn">03 · Structure</div><div class="pt">Estrutura do material</div><div class="pd">Estamos usando a estrutura mais econômica para cada aplicação?</div><div class="pf">Análise técnica por produto</div></div>
+    <div class="pil" style="border-left-color:var(--vdm)"><div class="pn">04 · Supply</div><div class="pt">Consolidação de produção</div><div class="pd">13 itens mapeados. Produzir 1 vez, abastecer N unidades.</div><div class="pf">R$ 4,6M · dados disponíveis</div></div>
+    <div class="pil" style="border-left-color:var(--vdm)"><div class="pn">05 · SKU</div><div class="pt">Padronização de embalagens</div><div class="pd">63 itens curva C. Decisão final com o cliente.</div><div class="pf">63 itens · em aberto</div></div>
+    <div class="pil" style="border-left-color:var(--azm)"><div class="pn">06 · Format</div><div class="pt">Padronização de medidas</div><div class="pd">37 larguras distintas no portfólio.</div><div class="pf">Avaliar com Industrial</div></div>
+    <div class="pil" style="border-left-color:var(--vdm)"><div class="pn">07 · Order</div><div class="pt">Modelo de compra</div><div class="pd">Jaguapitã: 12 ped/mês. Proposta: programação trimestral.</div><div class="pf">560 pedidos · proposta estruturada</div></div>
+    <div class="pil" style="border-left-color:var(--azm)"><div class="pn">08 · Inventory</div><div class="pt">Gestão de estoque</div><div class="pd">Maxi absorve estoque. Lote econômico + entrega sob demanda.</div><div class="pf">Validar com Logística</div></div>
+  </div>
+  <div style="margin-top:12px;display:flex;gap:14px;flex-wrap:wrap;font-size:12px">
+    <span style="display:flex;align-items:center;gap:5px"><span style="width:10px;height:10px;background:var(--vdm);border-radius:2px;display:inline-block"></span>Dados disponíveis</span>
+    <span style="display:flex;align-items:center;gap:5px"><span style="width:10px;height:10px;background:var(--azm);border-radius:2px;display:inline-block"></span>Requer levantamento</span>
+  </div>
+</div>
+</section>
+
+<!-- CURVA ABC -->
+<section class="slide" id="abc">
+<div class="inner">
+  <div class="eye">Material de consulta</div>
+  <h2>Curva ABC — portfólio completo</h2>
+  <p class="lead">161 itens classificados. Filtre por curva ou busque pelo código Maxiplast, código do cliente ou descrição.</p>
+  <div class="card">
+    <div class="abc-filters" id="abcFilters">
+      <button class="abc-btn ativo" data-curva="todos">Todos (161)</button>
+      <button class="abc-btn" data-curva="A">Curva A — 45 itens</button>
+      <button class="abc-btn" data-curva="B">Curva B — 53 itens</button>
+      <button class="abc-btn" data-curva="C">Curva C — 63 itens</button>
+    </div>
+    <input class="abc-search" id="abcSearch" type="search" placeholder="Buscar por código, descrição…">
+    <div class="abc-info" id="abcInfo">Exibindo 161 itens</div>
+    <div class="abc-scroll">
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr>
+            <th>Curva</th>
+            <th>Cód. Maxiplast</th>
+            <th>Cód. Cliente</th>
+            <th>Descrição</th>
+            <th>Estrutura</th>
+            <th class="num">Fat.</th>
+            <th class="num">% ac.</th>
+            <th class="num">Ped.</th>
+            <th>Unidades</th>
+          </tr></thead>
+          <tbody id="abcBody"></tbody>
+        </table>
+      </div>
+    </div>
+    <div style="margin-top:10px;padding:10px;background:var(--amcl);border-radius:8px">
+      <p class="sm" style="color:var(--am);font-weight:600;margin-bottom:3px">Curva C — em aberto para discussão</p>
+      <p class="sm" style="color:var(--am)">63 itens com baixo giro e complexidade desproporcional. Possibilidades: unificação de SKUs, revisão de arte, consolidação ou descontinuação. A palavra final é do cliente, pois ele quem usa a embalagem.</p>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- PRÓXIMOS PASSOS -->
+<section class="slide" id="passos">
+<div class="inner">
+  <div class="eye">Plano de ação</div>
+  <h2>Próximos passos</h2>
+  <div class="tl-wrap">
+    <div class="tl">
+      <div class="tl-it"><div class="tl-l"><div class="tl-dot daz">1</div><div class="tl-line"></div></div><div class="tl-c"><div class="tl-d">Segunda · 01/06/2026</div><div class="tl-t">Reunião interna Maxiplast</div><div class="tl-desc">Validar oportunidades com Industrial, Logística, Qualidade, P&D e Impressão.</div></div></div>
+      <div class="tl-it"><div class="tl-l"><div class="tl-dot daz">2</div><div class="tl-line"></div></div><div class="tl-c"><div class="tl-d">Terça · 03/06/2026</div><div class="tl-t">Ajuste da proposta</div><div class="tl-desc">Incorporar contribuições da equipe. Definir proposta de faturamento e prazo de estoque.</div></div></div>
+      <div class="tl-it"><div class="tl-l"><div class="tl-dot dvd">3</div><div class="tl-line"></div></div><div class="tl-c"><div class="tl-d">Quarta · 03/06/2026</div><div class="tl-t">Reunião com Jaguá Frangos</div><div class="tl-desc">Apresentar o Programa de Produção Compartilhada. Iniciar pelos 2 itens prioritários.</div></div></div>
+      <div class="tl-it"><div class="tl-l"><div class="tl-dot dam">4</div></div><div class="tl-c"><div class="tl-d">Pós-reunião</div><div class="tl-t">Piloto e expansão</div><div class="tl-desc">Validar com saco PEAD azul + coxinha da asa. Expandir para demais itens.</div></div></div>
+    </div>
+    <div>
+      <div class="card">
+        <div style="font-size:11px;font-weight:600;color:var(--mt);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px">O que cada área responde hoje</div>
+        <div class="qa-item"><div class="qa-title">Gerente Industrial</div><div class="qa-desc">Lote mínimo viável por família técnica? Extrusora suporta lote maior com intercalação?</div></div>
+        <div class="qa-item"><div class="qa-title">Gerente Logístico</div><div class="qa-desc">Capacidade de estoque? Como funciona entrega programada por planta?</div></div>
+        <div class="qa-item"><div class="qa-title">Gerente de Qualidade</div><div class="qa-desc">Itens PE+PE 0,07 candidatos a redução de espessura? Protocolo de aprovação?</div></div>
+        <div class="qa-item"><div class="qa-title">P&D + Impressão</div><div class="qa-desc">Artes podem ser simplificadas? Pantones eliminados? Artes idênticas entre unidades?</div></div>
+      </div>
+      <div style="margin-top:10px;padding:12px;background:var(--vdcl);border-radius:10px;border:1px solid #9FE1CB">
+        <div style="font-size:12px;font-weight:700;color:var(--vd);margin-bottom:5px">Começar pelo item nº 1 do portfólio</div>
+        <p class="sm" style="color:var(--vdm)">Saco PEAD azul interfolhado (80000101004) — R$ 2,27M — 3 unidades compram separado. Piloto ideal: alto volume, impacto imediato.</p>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ENCERRAMENTO -->
+<section class="slide s0 center" id="enc">
+<div class="inner" style="text-align:center">
+  <div class="eye lt" style="text-align:center">MaxiEconomy · Jaguá Frangos</div>
+  <h1 class="wh" style="margin-bottom:1.25rem">Essa reunião é<br><em style="opacity:.8">o ponto de partida.</em></h1>
+  <p style="font-size:clamp(13px,2.5vw,16px);color:rgba(255,255,255,.65);max-width:520px;margin:0 auto 2rem;line-height:1.7">Estamos abertos às contribuições de cada área. O diagnóstico é baseado em dados reais — o que construirmos juntos será mais completo.</p>
+  <div class="g3" style="max-width:560px;margin:0 auto">
+    <div class="card dk" style="text-align:center;padding:1.1rem .75rem"><div style="font-size:1.6rem;font-weight:700;color:#5DCAA5">R$ 21,9M</div><div class="sm" style="color:rgba(255,255,255,.5);margin-top:3px">Cliente analisado</div></div>
+    <div class="card dk" style="text-align:center;padding:1.1rem .75rem"><div style="font-size:1.6rem;font-weight:700;color:#5DCAA5">4+</div><div class="sm" style="color:rgba(255,255,255,.5);margin-top:3px">Frentes de otimização</div></div>
+    <div class="card dk" style="text-align:center;padding:1.1rem .75rem"><div style="font-size:1.6rem;font-weight:700;color:#5DCAA5">03/06</div><div class="sm" style="color:rgba(255,255,255,.5);margin-top:3px">Reunião Jaguá</div></div>
+  </div>
+  <div style="margin-top:2rem;font-size:12px;color:rgba(255,255,255,.3)">Thalya · Representante Maxiplast · Junho 2026</div>
+</div>
+</section>
+
+<script>
+const ABC_DATA = [{"cod": "80000101004", "item_cliente": "EAX.000.124", "desc": "SCS PEAD LISO PIG AZUL PANT REFLEX BLUE C INTERFOLHADO SANFONADO EAX.000.124 (98", "estrutura": "PEAD", "fat": 2274728, "pct": 10.4, "pct_acum": 10.4, "pedidos": 50, "unidades": "Ipuaçu, Jaguapitã, Rondon", "curva": "A"}, {"cod": "80000801026", "item_cliente": "EMB.G0I.432", "desc": "432 - FILME LAM IMPRE PE TRANSP+PE TRANSP FILEZINHO SASSAMI IQF MI 700 G (54,5X3", "estrutura": "PE+PE Laminado", "fat": 1387064, "pct": 6.34, "pct_acum": 16.7, "pedidos": 22, "unidades": "Palmeiras de Goiás", "curva": "A"}, {"cod": "80000801307", "item_cliente": "EMB.C0I.004", "desc": "FILME ABERTO PEBD + PEBD IMPR (8C) TRANSP COXINHA DA ASA IQF MI 1KG CONG (54,5 X", "estrutura": "Filme Aberto PEBD", "fat": 909400, "pct": 4.16, "pct_acum": 20.9, "pedidos": 13, "unidades": "Jaguapitã, Palmeiras de Goiás", "curva": "A"}, {"cod": "80000801027", "item_cliente": "EMB.G0I.140", "desc": "140 - FILME LAM IMPRE PE TRANSP+PE TRANSP COXINHA DA ASA IQF MI 700 G (54,5X31X0", "estrutura": "PE+PE Laminado", "fat": 896127, "pct": 4.1, "pct_acum": 25.0, "pedidos": 21, "unidades": "Palmeiras de Goiás", "curva": "A"}, {"cod": "80000701257", "item_cliente": "EMB.R0I.906", "desc": "FILME PEBD IMPRE TRANSP COXA SOBRECOXA CONG. C/ PORCAO DORSAL E SAMBIQUIRA JAGU", "estrutura": "PEBD", "fat": 788865, "pct": 3.61, "pct_acum": 28.6, "pedidos": 13, "unidades": "Rondon", "curva": "A"}, {"cod": "80000801056", "item_cliente": "EMB.P0I.0003", "desc": "FILME LAM IMPRE PE TRANSP+PE TRANSP FRANGO PASSARINHO  IQF 700G 0003 (54,5X31X0,", "estrutura": "PE+PE Laminado", "fat": 717875, "pct": 3.28, "pct_acum": 31.9, "pedidos": 15, "unidades": "Palmeiras de Goiás", "curva": "A"}, {"cod": "80000701357", "item_cliente": "EMB.C0I.0428", "desc": "FILME PEBD IMPRE TRANSP MEIO PEITO 2KGS (0428) CONG", "estrutura": "PEBD", "fat": 685320, "pct": 3.13, "pct_acum": 35.0, "pedidos": 7, "unidades": "Jaguapitã", "curva": "A"}, {"cod": "80000800951", "item_cliente": "EMB.100.178", "desc": "FILME LAM IMPRE PE TRANSP+PE TRANSP", "estrutura": "PE+PE Laminado", "fat": 681755, "pct": 3.12, "pct_acum": 38.1, "pedidos": 10, "unidades": "Jaguapitã", "curva": "A"}, {"cod": "80000302735", "item_cliente": "EMB.000.E49", "desc": "SCS PEBD IMPRE PIG AZUL PANT 2171C VALVULADO MDM CMS ME 20 KG E49 (45X 64 X 0,14", "estrutura": "PEBD", "fat": 666565, "pct": 3.05, "pct_acum": 41.2, "pedidos": 20, "unidades": "Jaguapitã", "curva": "A"}, {"cod": "80000302791", "item_cliente": "EMB.P0E.002", "desc": "(EMB.P0E.002) SCS PEBD TRANSP IMPRE KAKUGIRI 2KG CONGELADO", "estrutura": "PEBD", "fat": 570751, "pct": 2.61, "pct_acum": 43.8, "pedidos": 29, "unidades": "Palmeiras de Goiás", "curva": "A"}, {"cod": "80000801306", "item_cliente": "EMB.C0I.006", "desc": "FILME ABERTO PEBD + PEBD IMPR (8C) TRANSP SASSAMI IQF MI 1KG CONG (54,5 X 34 X 0", "estrutura": "Filme Aberto PEBD", "fat": 541970, "pct": 2.48, "pct_acum": 46.3, "pedidos": 8, "unidades": "Jaguapitã", "curva": "A"}, {"cod": "80000801055", "item_cliente": "EMB.P0I.0102", "desc": "FILME LAM IMPRE PE TRANSP+PE TRANSP MEIO DA ASA 700G 0102 (54,5X31X0,07)", "estrutura": "PE+PE Laminado", "fat": 507830, "pct": 2.32, "pct_acum": 48.6, "pedidos": 18, "unidades": "Palmeiras de Goiás", "curva": "A"}, {"cod": "80000302702", "item_cliente": "EMB.G1E.0155", "desc": "EMBALAGEM POLIETELNO VALVULADA MDM ME 20 KG (0155) CONGELADO 51 X 64 X 0,014", "estrutura": "Outro", "fat": 433570, "pct": 1.98, "pct_acum": 50.6, "pedidos": 11, "unidades": "Palmeiras de Goiás", "curva": "A"}, {"cod": "80000701370", "item_cliente": "EMB.C0I.0405", "desc": "FILME ABERTO 25,5 PEBD IMPR (8C) TRANSP CARNE CONG. DE FRANGO S/OSSO MEIO PEITO", "estrutura": "Filme Aberto PEBD", "fat": 372420, "pct": 1.7, "pct_acum": 52.3, "pedidos": 7, "unidades": "Jaguapitã", "curva": "A"}, {"cod": "80000701347", "item_cliente": "EMB.C0I.0405", "desc": "FILME ABERTO 25,5 PEBD IMPR (8C) TRANSP CARNE CONG. DE FRANGO S/OSSO MEIO PEITO", "estrutura": "Filme Aberto PEBD", "fat": 369200, "pct": 1.69, "pct_acum": 53.9, "pedidos": 8, "unidades": "Ipuaçu", "curva": "A"}, {"cod": "80000701362", "item_cliente": "EMB.G0I.430", "desc": "FILME PEBD IMPRE TRANSP MEIO PEITO S/ FILEZINHO MI PV (430) CONG V2", "estrutura": "PEBD", "fat": 330950, "pct": 1.51, "pct_acum": 55.5, "pedidos": 8, "unidades": "Palmeiras de Goiás", "curva": "A"}, {"cod": "80000500827", "item_cliente": "EMB.000.001", "desc": "FILME PICOTADO PEAD PIG AZUL (40 X 64 X 0,002) - FILME LISO (KG)(40X64X0)", "estrutura": "PEAD", "fat": 323045, "pct": 1.48, "pct_acum": 56.9, "pedidos": 17, "unidades": "Jaguapitã", "curva": "A"}, {"cod": "80000701258", "item_cliente": "EMB.R0I.906", "desc": "FILME PEBD IMPRE TRANSP COXA SOBRECOXA CONG. C/ PORCAO DORSAL E SAMBIQUIRA JAGU", "estrutura": "PEBD", "fat": 305540, "pct": 1.4, "pct_acum": 58.3, "pedidos": 8, "unidades": "Ipuaçu", "curva": "A"}, {"cod": "80000701400", "item_cliente": "EMB.C0I.0200", "desc": "FILME PEBD IMPRE TRANSP CARNE DE FRANGO CONG COXA C/ OSSO COXA E SOBRECOXA PV MI", "estrutura": "PEBD", "fat": 302100, "pct": 1.38, "pct_acum": 59.7, "pedidos": 8, "unidades": "Arapongas, Jaguapitã, Palmeiras de Goiás", "curva": "A"}, {"cod": "80000701368", "item_cliente": "EMB.C0I.0906", "desc": "FILME PEBD IMPRE TRANSP COXA SOBRECOXA CONG. C/ PORCAO DORSAL E SAMBIQUIRA JAGU", "estrutura": "PEBD", "fat": 297600, "pct": 1.36, "pct_acum": 61.1, "pedidos": 4, "unidades": "Jaguapitã", "curva": "A"}, {"cod": "80000302929", "item_cliente": "EMB.J0E.324", "desc": "SCS PEBD IMPRE PIG. AZUL 2171C MDM  PV (E324)", "estrutura": "PEBD", "fat": 281309, "pct": 1.29, "pct_acum": 62.4, "pedidos": 6, "unidades": "Jaguapitã", "curva": "A"}, {"cod": "80000701335", "item_cliente": "EMB.J0E.0712", "desc": "FILME ABERTO 34,5 PEBD IMPR (8C) TRANSP SHAWARMA ME 2,5KG CONG (53 X34,5 X 0,006", "estrutura": "Filme Aberto PEBD", "fat": 251100, "pct": 1.15, "pct_acum": 63.5, "pedidos": 8, "unidades": "Jaguapitã", "curva": "A"}, {"cod": "80000801124", "item_cliente": "EMB.C0I.0410", "desc": "FILME LAM IMPRE PE TRANSP + PE TRANSP SASSAMI IQF 1KG MI 0410 (67 X 26,5 X 0,07)", "estrutura": "PE+PE Laminado", "fat": 244710, "pct": 1.12, "pct_acum": 64.6, "pedidos": 5, "unidades": "Jaguapitã", "curva": "A"}, {"cod": "80000701262", "item_cliente": "EMB.R0I.0400", "desc": "FILME PEBD IMPRE TRANSP FILÉ DE PEITO MI PV (EMB.R0I.0400)CONGELADO", "estrutura": "PEBD", "fat": 232100, "pct": 1.06, "pct_acum": 65.7, "pedidos": 6, "unidades": "Rondon", "curva": "A"}, {"cod": "80000302738", "item_cliente": "EMB.C0I.0702", "desc": "SCS PEBD TRANSP IMPRE FUNDO REDONDO FRANGO INTEIRO C/ MIUDOS 0702 20 X 43 X 0,00", "estrutura": "PEBD", "fat": 219514, "pct": 1.0, "pct_acum": 66.7, "pedidos": 11, "unidades": "Arapongas, Ipuaçu", "curva": "A"}, {"cod": "80000701460", "item_cliente": "EMB.C0I.0404", "desc": "FILME ABERTO PEBD IMPRE TRANSP - PEITO SEM PELE PV (0404)", "estrutura": "Filme Aberto PEBD", "fat": 202440, "pct": 0.93, "pct_acum": 67.6, "pedidos": 4, "unidades": "Arapongas, Jaguapitã", "curva": "A"}, {"cod": "80000701260", "item_cliente": "EMB.C0I.0101", "desc": "FILME PEBD TRANSP IMPRE ASA MI PV (0101) CONGELADA 48X25,5X0,004 EMB.C0I.0101 V1", "estrutura": "PEBD", "fat": 189500, "pct": 0.87, "pct_acum": 68.5, "pedidos": 6, "unidades": "Arapongas, Jaguapitã", "curva": "A"}, {"cod": "80000101071", "item_cliente": "EAX.000.124", "desc": "SCS PEAD LISO PIG AZUL PANT REFLEX BLUE C INTERFOLHADO SANFONADO EAX.000.124 (98", "estrutura": "PEAD", "fat": 171390, "pct": 0.78, "pct_acum": 69.3, "pedidos": 7, "unidades": "Palmeiras de Goiás", "curva": "A"}, {"cod": "80000701317", "item_cliente": "EMB.J0E.0412", "desc": "FILME PEBD IMPRESSO TRANSP EMB.JOE.0412 HALF ME 2,5KG (53 X 34,5 X 0,06)", "estrutura": "PEBD", "fat": 168705, "pct": 0.77, "pct_acum": 70.0, "pedidos": 5, "unidades": "Jaguapitã", "curva": "A"}, {"cod": "80000303208", "item_cliente": "EMB.J0E.0001", "desc": "SCS PEBD IMPR TRANSP BL ME 2KG CONGELADO COXA E SOBRECOXA EMB.J0E.0001 (24 X 36", "estrutura": "PEBD", "fat": 161553, "pct": 0.74, "pct_acum": 70.8, "pedidos": 3, "unidades": "Jaguapitã", "curva": "A"}, {"cod": "80000101177", "item_cliente": "EMB.J0I.0424", "desc": "SCS LATERAL SIMPLES PEBD LISO PIG AZUL 3005C TEMPERADO KFC 2KG MI 0424J (22 X 43", "estrutura": "PEBD", "fat": 150045, "pct": 0.69, "pct_acum": 71.5, "pedidos": 3, "unidades": "Jaguapitã", "curva": "A"}, {"cod": "80000701240", "item_cliente": "EMB.C0I.0202", "desc": "FILME PEBD IMPRE TRANSP COXA E SOBRECOXA C/PORCAO DORSAL E SAMBIQUIRA 0202 (53X3", "estrutura": "PEBD", "fat": 146100, "pct": 0.67, "pct_acum": 72.1, "pedidos": 3, "unidades": "Palmeiras de Goiás", "curva": "A"}, {"cod": "80000302629", "item_cliente": "EMB.P0E.144", "desc": "144 - SCS PEBD IMPRE TRANSP FGO C/OSSO PE ME 7,5 KG JAGUA (43X70X0,09)", "estrutura": "PEBD", "fat": 142905, "pct": 0.65, "pct_acum": 72.8, "pedidos": 7, "unidades": "Palmeiras de Goiás", "curva": "A"}, {"cod": "80000801310", "item_cliente": "EMB.C0I.014", "desc": "FILME ABERTO PEBD + PEBD IMPR (8C) TRANSP MEIO DO PEITO IQF 1KG MI CONG (54,5 X", "estrutura": "Filme Aberto PEBD", "fat": 137400, "pct": 0.63, "pct_acum": 73.4, "pedidos": 5, "unidades": "Jaguapitã", "curva": "A"}, {"cod": "80000801309", "item_cliente": "EMB.C0I.005", "desc": "FILME ABERTO PEBD + PEBD IMPR (8C) TRANSP FRANGO A PASSARINHO IQF MI 1KG CONG (5", "estrutura": "Filme Aberto PEBD", "fat": 137400, "pct": 0.63, "pct_acum": 74.0, "pedidos": 7, "unidades": "Jaguapitã", "curva": "A"}, {"cod": "80000701484", "item_cliente": "EMB.R0I.0101", "desc": "FILME PEBD IMPR TRANSP ASAS CONGELADA MI PV (0101R) (48 X 25,5 X 0,04)", "estrutura": "N/D", "fat": 136080, "pct": 0.62, "pct_acum": 74.7, "pedidos": 3, "unidades": "Rondon", "curva": "A"}, {"cod": "80000500847", "item_cliente": "EAX.000.031", "desc": "BOBINA DE PEAD PICOTADA AZUL 65 X 45 X 0,03", "estrutura": "PEAD", "fat": 130420, "pct": 0.6, "pct_acum": 75.2, "pedidos": 6, "unidades": "Ipuaçu", "curva": "A"}, {"cod": "80000801123", "item_cliente": "EMB.C0I.0005", "desc": "FILME LAM IMPRE PEBD PE TRANSP + PE TRANSP FRANGO A PASSARINHO IQF 1KG MI (0005)", "estrutura": "PE+PE Laminado", "fat": 130246, "pct": 0.6, "pct_acum": 75.8, "pedidos": 5, "unidades": "Jaguapitã", "curva": "A"}, {"cod": "80000100961", "item_cliente": "EMB.P00.013", "desc": "SCS PEAD LISO TRANSP SANFONADO 013 (97X66X0,03)", "estrutura": "PEAD", "fat": 128294, "pct": 0.59, "pct_acum": 76.4, "pedidos": 2, "unidades": "Palmeiras de Goiás", "curva": "A"}, {"cod": "80000302612", "item_cliente": "EMB.G0I.260", "desc": "SCS PEBD IMPRE TRANSP COXA SOBRECOXA S/ OSSO CONGELADO JAGUA 1KG", "estrutura": "PEBD", "fat": 125616, "pct": 0.57, "pct_acum": 77.0, "pedidos": 5, "unidades": "Palmeiras de Goiás", "curva": "A"}, {"cod": "ITEM NOVO", "item_cliente": "EMB.A0E.004", "desc": "SCS PEBD IMPRE PIG LEITOSO GRILLER MI 004 CONG", "estrutura": "PEBD", "fat": 124908, "pct": 0.57, "pct_acum": 77.6, "pedidos": 2, "unidades": "Arapongas, Rondon", "curva": "A"}, {"cod": "80000302701", "item_cliente": "EMB.G1E.0155", "desc": "EMBALAGEM POLIETILENO VALVULADA CMS MI 20KG (349) 51X64X0,014", "estrutura": "Outro", "fat": 123871, "pct": 0.57, "pct_acum": 78.1, "pedidos": 4, "unidades": "Palmeiras de Goiás", "curva": "A"}, {"cod": "80000302995", "item_cliente": "EMB.A0E.004", "desc": "SCS PEBD IMPRE PIG LEITOSO GRILLER MI 004 CONG", "estrutura": "PEBD", "fat": 118528, "pct": 0.54, "pct_acum": 78.7, "pedidos": 1, "unidades": "Arapongas", "curva": "A"}, {"cod": "80000303161", "item_cliente": "EMB.C0I.0330", "desc": "SCS VALVULADO PEBD IMPR 4C PIG AZUL 2915C CMS MI 20KG (0330) (45 X 64 X 0,02)", "estrutura": "PEBD", "fat": 118368, "pct": 0.54, "pct_acum": 79.2, "pedidos": 3, "unidades": "Palmeiras de Goiás", "curva": "A"}, {"cod": "80000801026", "item_cliente": "EMB.G0I.432", "desc": "432 - FILME LAM IMPRE PE TRANSP+PE TRANSP FILEZINHO SASSAMI IQF MI 700 G (54,5X3", "estrutura": "PE+PE Laminado", "fat": 115853, "pct": 0.53, "pct_acum": 79.8, "pedidos": 2, "unidades": "Palmeiras de Goiás", "curva": "A"}, {"cod": "80000701385", "item_cliente": "EMB.C0I.0101", "desc": "FILME PEBD TRANSP IMPRE ASA MI PV (0101) CONGELADA 48X25,5X0,004 EMB.C0I.0101 V3", "estrutura": "PEBD", "fat": 115020, "pct": 0.53, "pct_acum": 80.3, "pedidos": 2, "unidades": "Arapongas, Ipuaçu", "curva": "B"}, {"cod": "80000801056", "item_cliente": "EMB.P0I.0003", "desc": "FILME LAM IMPRE PE TRANSP+PE TRANSP FRANGO PASSARINHO  IQF 700G 0003 (54,5X31X0,", "estrutura": "PE+PE Laminado", "fat": 113950, "pct": 0.52, "pct_acum": 80.8, "pedidos": 2, "unidades": "Palmeiras de Goiás", "curva": "B"}, {"cod": "80000701356", "item_cliente": "EMB.C0I.0409", "desc": "FILME PEBD IMPRE TRANSP SASSAMI 1KG (0409) CONG.", "estrutura": "PEBD", "fat": 111600, "pct": 0.51, "pct_acum": 81.3, "pedidos": 3, "unidades": "Jaguapitã", "curva": "B"}, {"cod": "80000302727", "item_cliente": "EMB.C0I.0301", "desc": "SCS PEBD IMPRE TRANSP MOELA 1 KG E301", "estrutura": "PEBD", "fat": 111436, "pct": 0.51, "pct_acum": 81.8, "pedidos": 8, "unidades": "Palmeiras de Goiás", "curva": "B"}, {"cod": "80000400463", "item_cliente": "EMB.C0I.0136", "desc": "SCS POUCH NAS LATERAIS PEBD + PET TRANSP TRANSP IMPR 8C COXINHA DA ASA MARINADA", "estrutura": "PEBD", "fat": 106571, "pct": 0.49, "pct_acum": 82.3, "pedidos": 2, "unidades": "Palmeiras de Goiás", "curva": "B"}, {"cod": "80000302653", "item_cliente": "EMB.C0I.0305", "desc": "SCS PEBD IMPRE TRANSP FIGADO MI 1KG 0305 (17X26,5X0,07)", "estrutura": "PEBD", "fat": 103807, "pct": 0.47, "pct_acum": 82.8, "pedidos": 7, "unidades": "Arapongas, Palmeiras de Goiás", "curva": "B"}, {"cod": "80000302619", "item_cliente": "", "desc": "E155 - SCS PEBD IMPRE PIG AZUL PANT 2915C CMS FRANGO 20 KG (46X74X0,18)", "estrutura": "PEBD", "fat": 98222, "pct": 0.45, "pct_acum": 83.2, "pedidos": 1, "unidades": "Palmeiras de Goiás", "curva": "B"}, {"cod": "80000701438", "item_cliente": "EMB.C0I.906", "desc": "FILME PEBD IMPRE TRANSP COXA SOBRECOXA CONG. C/ PORCAO DORSAL E SAMBIQUIRA JAGU", "estrutura": "PEBD", "fat": 95880, "pct": 0.44, "pct_acum": 83.7, "pedidos": 2, "unidades": "Palmeiras de Goiás", "curva": "B"}, {"cod": "80000302649", "item_cliente": "EMB.J0E.256", "desc": "SCS PEBD IMPRE", "estrutura": "PEBD", "fat": 88840, "pct": 0.41, "pct_acum": 84.1, "pedidos": 6, "unidades": "Jaguapitã", "curva": "B"}, {"cod": "80000302721", "item_cliente": "EMB.R0I.002", "desc": "SCS PEBD IMPRE PIG AZUL PANT 2915C VALV. CMS MI 20 KG GENERICA EMB.R0I.002 (51 X", "estrutura": "PEBD", "fat": 87605, "pct": 0.4, "pct_acum": 84.5, "pedidos": 2, "unidades": "Rondon", "curva": "B"}, {"cod": "80000701474", "item_cliente": "EMB.C0I.0252", "desc": "SOBRECOXA MI PV (0252) CONGELADO", "estrutura": "Outro", "fat": 77700, "pct": 0.36, "pct_acum": 84.8, "pedidos": 2, "unidades": "Jaguapitã", "curva": "B"}, {"cod": "80000701408", "item_cliente": "EMB.J0E.138", "desc": "FILME PEBD IMPRE TRANSP FILÉ DE SOBRECOXA ME 2 KG (138J)", "estrutura": "PEBD", "fat": 74400, "pct": 0.34, "pct_acum": 85.2, "pedidos": 2, "unidades": "Jaguapitã", "curva": "B"}, {"cod": "80000701382", "item_cliente": "EMB.C0I.0200", "desc": "FILME PEBD TRANSP IMPRE BOBINA FRANGO C/ OSSO COXA E SOBRECOXA PV MI (200) CONG", "estrutura": "PEBD", "fat": 74400, "pct": 0.34, "pct_acum": 85.5, "pedidos": 2, "unidades": "Ipuaçu", "curva": "B"}, {"cod": "80000701348", "item_cliente": "EMB.C0I.0120", "desc": "FILME PEBD IMPRE TRANSP COXINHA DA ASA MI 1 KG (0120) CONG. V1", "estrutura": "PEBD", "fat": 74400, "pct": 0.34, "pct_acum": 85.8, "pedidos": 2, "unidades": "Palmeiras de Goiás", "curva": "B"}, {"cod": "80000500840", "item_cliente": "EMB.700.000", "desc": "FILME LISO PEAD P/ MIUDOS 44 X 0,003", "estrutura": "PEAD", "fat": 72640, "pct": 0.33, "pct_acum": 86.2, "pedidos": 2, "unidades": "Arapongas", "curva": "B"}, {"cod": "80000400503", "item_cliente": "EMB.C0I.0444", "desc": "", "estrutura": "N/D", "fat": 70940, "pct": 0.32, "pct_acum": 86.5, "pedidos": 2, "unidades": "Palmeiras de Goiás", "curva": "B"}, {"cod": "80000302729", "item_cliente": "EMB.I0E.0314", "desc": "SCS PEBD IMPRE PIG AZUL PANT 2171C VALV. CMS MDM ME 20 KG CONGELADO EMB.I0E.0314", "estrutura": "PEBD", "fat": 69322, "pct": 0.32, "pct_acum": 86.8, "pedidos": 1, "unidades": "Ipuaçu", "curva": "B"}, {"cod": "80000302679", "item_cliente": "EMB.C0I.0301", "desc": "SCS PEBD IMPRE TRANSP MOELA 1 KG E301", "estrutura": "PEBD", "fat": 68900, "pct": 0.31, "pct_acum": 87.1, "pedidos": 5, "unidades": "Jaguapitã", "curva": "B"}, {"cod": "80000302834", "item_cliente": "EMB.C0I.0106", "desc": "SCS PEBD IMPRE TRANSP MEIO DA ASA MI 0106 1 KG (17 X 24,5 X 0,07)", "estrutura": "PEBD", "fat": 67853, "pct": 0.31, "pct_acum": 87.4, "pedidos": 5, "unidades": "Ipuaçu, Jaguapitã", "curva": "B"}, {"cod": "80000303143", "item_cliente": "EMB.C0I.0306", "desc": "SCS LATERAL SIMPLES PEBD IMPR 8C TRANSP PE MI 1KG (0306) CONG (17,5 X 31,5 X 0,0", "estrutura": "PEBD", "fat": 64975, "pct": 0.3, "pct_acum": 87.7, "pedidos": 3, "unidades": "Arapongas, Palmeiras de Goiás", "curva": "B"}, {"cod": "80000302402", "item_cliente": "EMB.700.A002", "desc": "SCS PEBD IMPRE TRANSP FRANGO CONGELADO S/ MIUDOS A GOSTO (21 X 35 X 0,007)", "estrutura": "PEBD", "fat": 63675, "pct": 0.29, "pct_acum": 88.0, "pedidos": 3, "unidades": "Arapongas", "curva": "B"}, {"cod": "80000302401", "item_cliente": "EMB.700.A001", "desc": "EMBALAGEM POLIETILENO PCT FRANGO CONGELADO SEM MIUDOS 180 x 330 x 0,07mm", "estrutura": "Outro", "fat": 63675, "pct": 0.29, "pct_acum": 88.3, "pedidos": 2, "unidades": "Arapongas", "curva": "B"}, {"cod": "80000302972", "item_cliente": "EMB.P0E.0329", "desc": "SCS PEBD IMPRE TRANS FIGADO 1KG (0329P) CONG", "estrutura": "PEBD", "fat": 63498, "pct": 0.29, "pct_acum": 88.6, "pedidos": 5, "unidades": "Palmeiras de Goiás", "curva": "B"}, {"cod": "80000302628", "item_cliente": "EMB.P0E.142", "desc": "142 - SCS PEBD IMPRE TRANSP FGO C/OSSO PE ME 7,5 KG JAGUA (43X70X0,09)", "estrutura": "PEBD", "fat": 61200, "pct": 0.28, "pct_acum": 88.9, "pedidos": 2, "unidades": "Palmeiras de Goiás", "curva": "B"}, {"cod": "80000701360", "item_cliente": "EMB.C0I.0120", "desc": "FILME PEBD IMPRE TRANSP COXINHA DA ASA MI 1 KG (0120) CONG. V1", "estrutura": "PEBD", "fat": 59940, "pct": 0.27, "pct_acum": 89.2, "pedidos": 1, "unidades": "Ipuaçu", "curva": "B"}, {"cod": "80000701238", "item_cliente": "", "desc": "FILME PEBD IMP", "estrutura": "PEBD", "fat": 58440, "pct": 0.27, "pct_acum": 89.4, "pedidos": 1, "unidades": "Jaguapitã", "curva": "B"}, {"cod": "80000302629", "item_cliente": "EMB.P0E.144", "desc": "144 - SCS PEBD IMPRE TRANSP FGO C/OSSO PE ME 7,5 KG JAGUA (43X70X0,09)", "estrutura": "PEBD", "fat": 56440, "pct": 0.26, "pct_acum": 89.7, "pedidos": 2, "unidades": "Palmeiras de Goiás", "curva": "B"}, {"cod": "80000701349", "item_cliente": "EMB.C0I.0120", "desc": "FILME ABERTO 23,5 PEBD IMPR (8C) TRANSP COXINHA DA ASA MI 1 KG (0120) CONG. V1 (", "estrutura": "Filme Aberto PEBD", "fat": 55800, "pct": 0.26, "pct_acum": 89.9, "pedidos": 2, "unidades": "Jaguapitã", "curva": "B"}, {"cod": "80000302748", "item_cliente": "EMB.A0E.0316", "desc": "SCS PEBD IMPRE PIG AZUL 2171C 51X80X0,02 MDM", "estrutura": "PEBD", "fat": 54764, "pct": 0.25, "pct_acum": 90.2, "pedidos": 1, "unidades": "Arapongas", "curva": "B"}, {"cod": "80000302619", "item_cliente": "", "desc": "E155 - SCS PEBD IMPRE PIG AZUL PANT 2915C CMS FRANGO 20 KG (46X74X0,18)", "estrutura": "PEBD", "fat": 53503, "pct": 0.24, "pct_acum": 90.4, "pedidos": 1, "unidades": "Palmeiras de Goiás", "curva": "B"}, {"cod": "80000500841", "item_cliente": "EMB.000.001", "desc": "FILME LISO PEAD PIG AZUL 2905C 40X64X0,002 PICOTADO", "estrutura": "PEAD", "fat": 50790, "pct": 0.23, "pct_acum": 90.7, "pedidos": 2, "unidades": "Arapongas", "curva": "B"}, {"cod": "80000302436", "item_cliente": "EMB.J0E.359", "desc": "SCS PEBD IMPR", "estrutura": "PEBD", "fat": 49806, "pct": 0.23, "pct_acum": 90.9, "pedidos": 4, "unidades": "Jaguapitã", "curva": "B"}, {"cod": "80000302722", "item_cliente": "EMB.R0I.0301", "desc": "SCS PEBD IMPRE TRANSP MOELA MI 1KG (EMB.R0I.0301) 17x25,5x0,007", "estrutura": "PEBD", "fat": 49236, "pct": 0.23, "pct_acum": 91.1, "pedidos": 4, "unidades": "Rondon", "curva": "B"}, {"cod": "80000302655", "item_cliente": "", "desc": "SCS PEBD IMPRE PIG AZUL PANT 2915C CMS FRANGO 20 KG 349 (46X74X0,15)", "estrutura": "PEBD", "fat": 49126, "pct": 0.22, "pct_acum": 91.4, "pedidos": 2, "unidades": "Palmeiras de Goiás", "curva": "B"}, {"cod": "80000400485", "item_cliente": "EMB.C0I.0008", "desc": "SCS POUCH NAS LATERAIS PEBD+PET TRANSP TRANSP IMPR 8C FRANGO A PASSARINHO 800G (", "estrutura": "PEBD", "fat": 48239, "pct": 0.22, "pct_acum": 91.6, "pedidos": 1, "unidades": "Palmeiras de Goiás", "curva": "B"}, {"cod": "80000701239", "item_cliente": "EMB.P0I.0203", "desc": "FILME PEBD IMPRE TRANSP COXA E SOBRECOXA MI PV 0203 (48X29X0,04)", "estrutura": "PEBD", "fat": 46752, "pct": 0.21, "pct_acum": 91.8, "pedidos": 2, "unidades": "Palmeiras de Goiás", "curva": "B"}, {"cod": "80000801172", "item_cliente": "MB.C0I.0413", "desc": "FILME LAM IMPRE PE TRANSP + PE TRANSP MEIO DO PEITO IQF 1KG  MI (0413)", "estrutura": "PE+PE Laminado", "fat": 46720, "pct": 0.21, "pct_acum": 92.0, "pedidos": 1, "unidades": "Jaguapitã", "curva": "B"}, {"cod": "80000303224", "item_cliente": "EMB.R0I.0330", "desc": "SCS VALVULADO PEBD IMPR 6C PIG AZUL 2915C CMS MI 20KG EMB.R0I.004 (51 x 64 x 0,0", "estrutura": "PEBD", "fat": 46326, "pct": 0.21, "pct_acum": 92.2, "pedidos": 1, "unidades": "Rondon", "curva": "B"}, {"cod": "80000302798", "item_cliente": "EMB.C0I.0308", "desc": "SCS PEBD IMPRE TRANSP SAMBIQUIRA MI 1KG 308", "estrutura": "PEBD", "fat": 46180, "pct": 0.21, "pct_acum": 92.4, "pedidos": 4, "unidades": "Palmeiras de Goiás", "curva": "B"}, {"cod": "80000801386", "item_cliente": "EMB.C0I.009", "desc": "FILME ABERTO PEBD + PEBD IMPR (8C) TRANSP MEIO DA ASA IQF MI 1KG CONG (54,5 X 34", "estrutura": "Filme Aberto PEBD", "fat": 45800, "pct": 0.21, "pct_acum": 92.6, "pedidos": 2, "unidades": "Palmeiras de Goiás", "curva": "B"}, {"cod": "80000801308", "item_cliente": "EMB.C0I.009", "desc": "FILME ABERTO PEBD + PEBD IMPR (8C) TRANSP MEIO DA ASA IQF MI 1KG CONG (54,5 X 34", "estrutura": "Filme Aberto PEBD", "fat": 45800, "pct": 0.21, "pct_acum": 92.8, "pedidos": 2, "unidades": "Jaguapitã", "curva": "B"}, {"cod": "80000302646", "item_cliente": "EMB.J0E.286", "desc": "SCS PEBD IMP", "estrutura": "PEBD", "fat": 43720, "pct": 0.2, "pct_acum": 93.0, "pedidos": 7, "unidades": "Jaguapitã", "curva": "B"}, {"cod": "80000701110", "item_cliente": "EMB.400.R487", "desc": "FILME PEBD IMPRE TRANSP FILE DE PEITO JAGUA (48 X 27,5 X 0,04)", "estrutura": "PEBD", "fat": 41300, "pct": 0.19, "pct_acum": 93.2, "pedidos": 1, "unidades": "Rondon", "curva": "B"}, {"cod": "80000302683", "item_cliente": "", "desc": "SCS PEBD IMPRE TRANSP FRANGO CONGELADO (715) (24 X 44 X 0,07)", "estrutura": "PEBD", "fat": 41134, "pct": 0.19, "pct_acum": 93.4, "pedidos": 1, "unidades": "Arapongas", "curva": "B"}, {"cod": "item novo", "item_cliente": "EMB.C0I.0406", "desc": "FILE DE PEITO  MI 1KG (0406)", "estrutura": "Outro", "fat": 40500, "pct": 0.19, "pct_acum": 93.6, "pedidos": 2, "unidades": "Jaguapitã, Palmeiras de Goiás", "curva": "B"}, {"cod": "80000701261", "item_cliente": "EMB.200.218", "desc": "FILME PEBD TRANSP IMPRE COXA/SOBRECOXA INDIVIDUAL EMB.200.218 48x29,5x0,004", "estrutura": "PEBD", "fat": 38960, "pct": 0.18, "pct_acum": 93.8, "pedidos": 1, "unidades": "Jaguapitã", "curva": "B"}, {"cod": "80000303113", "item_cliente": "EMB.000.E49", "desc": "SCS PEBD IMPRE PIG AZUL PANT 2171C VALVULADO MDM CMS ME 20 KG E49 (45X 64 X 0,14", "estrutura": "PEBD", "fat": 38278, "pct": 0.17, "pct_acum": 94.0, "pedidos": 1, "unidades": "Jaguapitã", "curva": "B"}, {"cod": "80000701398", "item_cliente": "EMB.C0I.0600", "desc": "BOBINA PEITO MI PV (0600) CONG. 270X480X0,04MM_V1_24.02.2025", "estrutura": "Outro", "fat": 37200, "pct": 0.17, "pct_acum": 94.1, "pedidos": 1, "unidades": "Jaguapitã", "curva": "B"}, {"cod": "80000701391", "item_cliente": "EMB.J0E.0415", "desc": "FILME IMPRE TRANSP SBB ME 2 KG (0415J) CONG", "estrutura": "Outro", "fat": 37200, "pct": 0.17, "pct_acum": 94.3, "pedidos": 1, "unidades": "Jaguapitã", "curva": "B"}, {"cod": "80000701425", "item_cliente": "EMB.R0I.0200", "desc": "EMBALAGEM POLIETILENO BOBINA COXA E SOBRECOXA MI PV (0200) CONGELADO 480X295X0,0", "estrutura": "Outro", "fat": 37200, "pct": 0.17, "pct_acum": 94.5, "pedidos": 1, "unidades": "Rondon", "curva": "B"}, {"cod": "80000701388", "item_cliente": "EMB.J0E.0715", "desc": "FILME ABERTO PEBD IMPR (8C) TRANSP SHAWARMA ME 2,5 KG (0715J) CONG (53 x 34,5 x", "estrutura": "Filme Aberto PEBD", "fat": 37200, "pct": 0.17, "pct_acum": 94.6, "pedidos": 1, "unidades": "Jaguapitã", "curva": "B"}, {"cod": "AGUARDAR TROCA DE OC", "item_cliente": "EMB.C0I.0120", "desc": "FILME PEBD IMPRE TRANSP COXINHA DA ASA MI 1 KG (0120) CONG. V1", "estrutura": "PEBD", "fat": 37200, "pct": 0.17, "pct_acum": 94.8, "pedidos": 1, "unidades": "Ipuaçu", "curva": "B"}, {"cod": "80000302996", "item_cliente": "EMB.A0E.003", "desc": "SCS PEBD IMPRE PIG LEITOSO GRILLER MI 003 CONG", "estrutura": "PEBD", "fat": 37158, "pct": 0.17, "pct_acum": 95.0, "pedidos": 1, "unidades": "Arapongas", "curva": "B"}, {"cod": "80000302732", "item_cliente": "EMB.000.E48", "desc": "SCS PEBD IMPRE TRANSP PCT LIVER - 5 IDIOMAS 1 KG 17X25,5X0,007", "estrutura": "PEBD", "fat": 36762, "pct": 0.17, "pct_acum": 95.1, "pedidos": 3, "unidades": "Jaguapitã", "curva": "C"}, {"cod": "80000400464", "item_cliente": "EMB.C0I.0136", "desc": "SCS POUCH NAS LATERAIS PEBD + PET TRANSP TRANSP IMPR 8C COXINHA DA ASA MARINADA", "estrutura": "PEBD", "fat": 35524, "pct": 0.16, "pct_acum": 95.3, "pedidos": 1, "unidades": "Palmeiras de Goiás", "curva": "C"}, {"cod": "80000302437", "item_cliente": "EMB.J0E.284", "desc": "E284", "estrutura": "Outro", "fat": 34589, "pct": 0.16, "pct_acum": 95.5, "pedidos": 4, "unidades": "Jaguapitã", "curva": "C"}, {"cod": "80000801427", "item_cliente": "EMB.C0I.0223", "desc": "FILE COXA E SOBRECOXA (0223) IQF MI 700G CONG", "estrutura": "Outro", "fat": 34350, "pct": 0.16, "pct_acum": 95.6, "pedidos": 1, "unidades": "Jaguapitã", "curva": "C"}, {"cod": "80000801428", "item_cliente": "EMB.C0I.0222", "desc": "FILE COXA E SOBRECOXA (0222) IQF MI 1KG CONG", "estrutura": "Outro", "fat": 34350, "pct": 0.16, "pct_acum": 95.8, "pedidos": 1, "unidades": "Jaguapitã", "curva": "C"}, {"cod": "80000302806", "item_cliente": "EMB.J0E.0323", "desc": "saco pebd impre transp pés 'b'", "estrutura": "PEBD", "fat": 34145, "pct": 0.16, "pct_acum": 95.9, "pedidos": 2, "unidades": "Jaguapitã", "curva": "C"}, {"cod": "80000500878", "item_cliente": "EMB.000.001", "desc": "FILME LISO PEAD PIG AZUL 2905C 40X64X0,002 PICOTADO", "estrutura": "PEAD", "fat": 33860, "pct": 0.15, "pct_acum": 96.1, "pedidos": 2, "unidades": "Palmeiras de Goiás", "curva": "C"}, {"cod": "80000100997", "item_cliente": "EMB.C0E.002", "desc": "SCS PEBD TRANSP LISO  PE ME 7,5 KGS CONG.", "estrutura": "PEBD", "fat": 33683, "pct": 0.15, "pct_acum": 96.2, "pedidos": 2, "unidades": "Palmeiras de Goiás", "curva": "C"}, {"cod": "80000400446", "item_cliente": "EMB.J0I.136", "desc": "SCS POUCH PEBD + PET TRANSP TRANSP IMPR (8C) COXINHA DA ASA MARINADA MI 800G (13", "estrutura": "PEBD", "fat": 32563, "pct": 0.15, "pct_acum": 96.4, "pedidos": 2, "unidades": "Jaguapitã", "curva": "C"}, {"cod": "80000302375", "item_cliente": "", "desc": "SCS PEBD FRANGO INTEIRO CONGELADO A GOSTO (20X43X0,007)", "estrutura": "PEBD", "fat": 32442, "pct": 0.15, "pct_acum": 96.5, "pedidos": 1, "unidades": "Arapongas", "curva": "C"}, {"cod": "80000302735", "item_cliente": "EMB.000.E49", "desc": "SCS PEBD IMPRE PIG AZUL PANT 2171C VALVULADO MDM CMS ME 20 KG E49 (45X 64 X 0,14", "estrutura": "PEBD", "fat": 30994, "pct": 0.14, "pct_acum": 96.7, "pedidos": 1, "unidades": "Jaguapitã", "curva": "C"}, {"cod": "80000100961", "item_cliente": "", "desc": "SCS PEAD LISO TRANSP SANFONADO 013 (97X66X0,03)", "estrutura": "PEAD", "fat": 30503, "pct": 0.14, "pct_acum": 96.8, "pedidos": 1, "unidades": "Palmeiras de Goiás", "curva": "C"}, {"cod": "80000303041", "item_cliente": "EMB.R0I.0703", "desc": "SCS FUNDO REDONDO PEBD LEITOSO IMPR 4C FRANGO TEMPERADO S/M MI PV 0703R (23 X 42", "estrutura": "PEBD", "fat": 25250, "pct": 0.12, "pct_acum": 96.9, "pedidos": 1, "unidades": "Rondon", "curva": "C"}, {"cod": "80000302739", "item_cliente": "EMB.C0I.0308", "desc": "SCS PEBD IMPRE TRANSP SAMBIQUIRA MI 1KG CONGELADO (308)", "estrutura": "PEBD", "fat": 24741, "pct": 0.11, "pct_acum": 97.0, "pedidos": 2, "unidades": "Jaguapitã", "curva": "C"}, {"cod": "80000101009", "item_cliente": "EAX.000.036", "desc": "LATERAL SIMPLES PEBD PIG AMARELO - SACO LISO", "estrutura": "PEBD", "fat": 24534, "pct": 0.11, "pct_acum": 97.2, "pedidos": 2, "unidades": "Jaguapitã, Palmeiras de Goiás", "curva": "C"}, {"cod": "80000101175", "item_cliente": "EAX.000.051", "desc": "SACO PEBD LISO PIG VERDE EAX.000.051", "estrutura": "PEBD", "fat": 24302, "pct": 0.11, "pct_acum": 97.3, "pedidos": 1, "unidades": "Palmeiras de Goiás", "curva": "C"}, {"cod": "80000302628", "item_cliente": "", "desc": "142 - SCS PEBD IMPRE TRANSP FGO C/OSSO PE ME 7,5 KG JAGUA (43X70X0,09)", "estrutura": "PEBD", "fat": 23800, "pct": 0.11, "pct_acum": 97.4, "pedidos": 1, "unidades": "Palmeiras de Goiás", "curva": "C"}, {"cod": "80000701239", "item_cliente": "EMB.P0I.0203", "desc": "FILME PEBD IMPRE TRANSP COXA E SOBRECOXA MI PV 0203 (48X29X0,04)", "estrutura": "PEBD", "fat": 23376, "pct": 0.11, "pct_acum": 97.5, "pedidos": 1, "unidades": "Palmeiras de Goiás", "curva": "C"}, {"cod": "80000302687", "item_cliente": "EMB.C0I.0300", "desc": "SCS PEBD IMPRE TRANSP CORAÇÃO MI 1KG CONGELADO (0300) 17 x 26,5 x 0,007", "estrutura": "PEBD", "fat": 23011, "pct": 0.11, "pct_acum": 97.6, "pedidos": 2, "unidades": "Jaguapitã", "curva": "C"}, {"cod": "80000302681", "item_cliente": "EMB.C0I.0301", "desc": "SCS PEBD IMPRE TRANSP MOELA 1 KG E301", "estrutura": "PEBD", "fat": 22830, "pct": 0.1, "pct_acum": 97.7, "pedidos": 2, "unidades": "Arapongas", "curva": "C"}, {"cod": "80000302837", "item_cliente": "EMB.A0E.002", "desc": "SCS PEBD IMPRESSO TRANSP EMB.AOE.002 FRANGO CONG (18 X 33 X 0,07)", "estrutura": "PEBD", "fat": 22224, "pct": 0.1, "pct_acum": 97.8, "pedidos": 1, "unidades": "Arapongas", "curva": "C"}, {"cod": "80000302610", "item_cliente": "", "desc": "SCS PEBD IMPRE TRANSP SOBRECOXA S/ PELE JAGUAFRANGOS 2 KG (24X36X0,14)", "estrutura": "PEBD", "fat": 20803, "pct": 0.1, "pct_acum": 97.9, "pedidos": 2, "unidades": "Palmeiras de Goiás", "curva": "C"}, {"cod": "80000303081", "item_cliente": "EMB.A0E.010", "desc": "SCS FUNDO REDONDO PEBD IMPR 4C PIG LEITOSO GRILLER ME 1KG CONGELADO EMB.A0E.010", "estrutura": "PEBD", "fat": 20320, "pct": 0.09, "pct_acum": 98.0, "pedidos": 1, "unidades": "Arapongas", "curva": "C"}, {"cod": "80000302637", "item_cliente": "EMB.P0I.302", "desc": "SCS PEBD IMPRE SAMBIQUIRA 1KG 0302P (18X26X0,08)", "estrutura": "PEBD", "fat": 20242, "pct": 0.09, "pct_acum": 98.1, "pedidos": 2, "unidades": "Palmeiras de Goiás", "curva": "C"}, {"cod": "80000100958", "item_cliente": "", "desc": "SCS PEBD LISO PIG.VERDE P/ CORTES 20 KG 051 (45X70X0,14)", "estrutura": "PEBD", "fat": 20239, "pct": 0.09, "pct_acum": 98.2, "pedidos": 1, "unidades": "Palmeiras de Goiás", "curva": "C"}, {"cod": "80000302653", "item_cliente": "EMB.C0I.0305", "desc": "SCS PEBD IMPRE TRANSP FIGADO MI 1KG 0305 (17X26,5X0,07)", "estrutura": "PEBD", "fat": 19980, "pct": 0.09, "pct_acum": 98.3, "pedidos": 2, "unidades": "Palmeiras de Goiás", "curva": "C"}, {"cod": "80000500794", "item_cliente": "", "desc": "FILME PEBD LISO TRANSP PICOTADO (62X50X0,025)", "estrutura": "PEBD", "fat": 19632, "pct": 0.09, "pct_acum": 98.4, "pedidos": 1, "unidades": "Palmeiras de Goiás", "curva": "C"}, {"cod": "80000701263", "item_cliente": "EMB.C0I.0409", "desc": "FILME PEBD TRANSP IMPRE SASSAMI 1KG MI EMB.C0I.0409", "estrutura": "PEBD", "fat": 19480, "pct": 0.09, "pct_acum": 98.4, "pedidos": 1, "unidades": "Jaguapitã", "curva": "C"}, {"cod": "80000101066", "item_cliente": "EAX.000.039", "desc": "CAPA COBERTURA FÍGADO BLOCO", "estrutura": "Outro", "fat": 19088, "pct": 0.09, "pct_acum": 98.5, "pedidos": 1, "unidades": "Jaguapitã", "curva": "C"}, {"cod": "80000500794", "item_cliente": "", "desc": "FILME PEBD LISO TRANSP PICOTADO (62X50X0,025)", "estrutura": "PEBD", "fat": 18690, "pct": 0.09, "pct_acum": 98.6, "pedidos": 1, "unidades": "Palmeiras de Goiás", "curva": "C"}, {"cod": "80000302836", "item_cliente": "EMB.A0E.001", "desc": "SCS PEBD IMPRESSO TRANSP EMB.AOE.001 FRANGO CONG (15,5 X 30 X 0,07)", "estrutura": "PEBD", "fat": 18579, "pct": 0.08, "pct_acum": 98.7, "pedidos": 1, "unidades": "Arapongas", "curva": "C"}, {"cod": "80000100372", "item_cliente": "", "desc": "SCS PEAD LISO TRANSP SANFONADO 013 (97X66X0,03)", "estrutura": "PEAD", "fat": 17956, "pct": 0.08, "pct_acum": 98.8, "pedidos": 1, "unidades": "Palmeiras de Goiás", "curva": "C"}, {"cod": "Aguardando pedido", "item_cliente": "EMB.000.001", "desc": "FILME LISO PEAD PIG AZUL 2905C 40X64X0,002 PICOTADO", "estrutura": "PEAD", "fat": 16930, "pct": 0.08, "pct_acum": 98.9, "pedidos": 1, "unidades": "Palmeiras de Goiás", "curva": "C"}, {"cod": "80000302674", "item_cliente": "", "desc": "(E038) SCS PEBD IMPRE TRANSP. CARNE CONGELADA COM OSSO - PÉ 7,5KG - 40 X 62 X 0,", "estrutura": "PEBD", "fat": 16639, "pct": 0.08, "pct_acum": 98.9, "pedidos": 1, "unidades": "Arapongas", "curva": "C"}, {"cod": "80000302652", "item_cliente": "", "desc": "SCS PEBD IMPRE TRANSP FILE DE COXA 2 KG 0201 (24X36X0,08)", "estrutura": "PEBD", "fat": 14892, "pct": 0.07, "pct_acum": 99.0, "pedidos": 1, "unidades": "Palmeiras de Goiás", "curva": "C"}, {"cod": "80000302698", "item_cliente": "EMB.000.S40", "desc": "SCS PEBD IMPRE TRANSP MOELA CONGELADA 1KG 250 X 180 X 0,09MM EXP SIF 1889 (SUBLI", "estrutura": "PEBD", "fat": 13791, "pct": 0.06, "pct_acum": 99.1, "pedidos": 1, "unidades": "Ipuaçu", "curva": "C"}, {"cod": "80000303030", "item_cliente": "EMB.J0E.0330", "desc": "SCS PEBD IMPRE TRANSP MOELA ME 1KG (0330J) - v1", "estrutura": "PEBD", "fat": 12782, "pct": 0.06, "pct_acum": 99.1, "pedidos": 1, "unidades": "Jaguapitã", "curva": "C"}, {"cod": "80000303027", "item_cliente": "EMB.P0E.0330", "desc": "SCS PEBD IMPRE TRANSP MOELA ME 1KG (0330P) CONG. 255X170X0,07MM_V1_14.10.2025", "estrutura": "PEBD", "fat": 12749, "pct": 0.06, "pct_acum": 99.2, "pedidos": 1, "unidades": "Palmeiras de Goiás", "curva": "C"}, {"cod": "80000303202", "item_cliente": "EMB.C0I.0208", "desc": "SCS LATERAL SIMPLES PEBD IMPR 8C TRANSP FILE COXA E SOBRECOXA MI 2KG (0208) (25,", "estrutura": "PEBD", "fat": 12560, "pct": 0.06, "pct_acum": 99.2, "pedidos": 1, "unidades": "Jaguapitã", "curva": "C"}, {"cod": "80000303203", "item_cliente": "EMB.C0I.0298", "desc": "SCS LATERAL SIMPLES PEBD IMPR 8C TRANSP FILE DE COXA E SOBRECOXA MI 1KG ( 0298)", "estrutura": "PEBD", "fat": 12370, "pct": 0.06, "pct_acum": 99.3, "pedidos": 1, "unidades": "Jaguapitã", "curva": "C"}, {"cod": "80000302716", "item_cliente": "EMB.C0I.0301", "desc": "SCS PEBD IMPRE TRANSP MOELA 1 KG E301", "estrutura": "PEBD", "fat": 12050, "pct": 0.06, "pct_acum": 99.4, "pedidos": 1, "unidades": "Ipuaçu", "curva": "C"}, {"cod": "80000302857", "item_cliente": "EMB.700.A000", "desc": "PCT FRANGO CONGELADO SEM MIUDOS 155 x 300 x 0,07mm", "estrutura": "Outro", "fat": 12005, "pct": 0.05, "pct_acum": 99.4, "pedidos": 1, "unidades": "Arapongas", "curva": "C"}, {"cod": "80000303046", "item_cliente": "EMB.C0I.0407", "desc": "PACOTE SASSAMI 1KG (0407) CONG 245X170X0,07MM_V2_01.07.2025", "estrutura": "Outro", "fat": 11958, "pct": 0.05, "pct_acum": 99.5, "pedidos": 2, "unidades": "Ipuaçu", "curva": "C"}, {"cod": "80000303204", "item_cliente": "EMB.J0E.0335", "desc": "SCS LATERAL SIMPLES PEBD IMPR 8C TRANSP PELE ME 7,5KG (0335J) CONG (41 x 44 x 0,", "estrutura": "PEBD", "fat": 11642, "pct": 0.05, "pct_acum": 99.5, "pedidos": 1, "unidades": "Jaguapitã", "curva": "C"}, {"cod": "80000303000", "item_cliente": "EMB.A0E.0330", "desc": "SCS PEBD IMPRE TRANSP MOELA MIUDOS 1KG 0330", "estrutura": "PEBD", "fat": 11509, "pct": 0.05, "pct_acum": 99.6, "pedidos": 1, "unidades": "Arapongas", "curva": "C"}, {"cod": "80000302682", "item_cliente": "", "desc": "SCS PEBD IMPRE TRANSP CORAÇÃO MI 1KG CONGELADO (0300) 17 x 26,5 x 0,007", "estrutura": "PEBD", "fat": 11165, "pct": 0.05, "pct_acum": 99.6, "pedidos": 1, "unidades": "Arapongas", "curva": "C"}, {"cod": "80000101161", "item_cliente": "EAX.000.125", "desc": "SCS LATERAL SIMPLES PEBD LISO PIG LARANJA 144C", "estrutura": "PEBD", "fat": 10883, "pct": 0.05, "pct_acum": 99.7, "pedidos": 1, "unidades": "Jaguapitã", "curva": "C"}, {"cod": "80000302991", "item_cliente": "EMB.P0E.138", "desc": "PCT FILE DE SOBRECOXA ME 2KG (138P) CONG -", "estrutura": "Outro", "fat": 10816, "pct": 0.05, "pct_acum": 99.7, "pedidos": 5, "unidades": "Palmeiras de Goiás", "curva": "C"}, {"cod": "80000302712", "item_cliente": "EMB.J0E.0311", "desc": "SCS PEBD IMPRE TRANSP SAMBIQUIRA 2KG ME 0311J CONG. (23,5 X 32 X 0,1)", "estrutura": "PEBD", "fat": 10317, "pct": 0.05, "pct_acum": 99.8, "pedidos": 1, "unidades": "Jaguapitã", "curva": "C"}, {"cod": "80000302994", "item_cliente": "EMB.I0E.0342", "desc": "SCS PEBD IMPRE TRANSP CARTILAGEM JOELHO ME 2KGS", "estrutura": "PEBD", "fat": 10030, "pct": 0.05, "pct_acum": 99.8, "pedidos": 1, "unidades": "Ipuaçu", "curva": "C"}, {"cod": "80000101053", "item_cliente": "EAX.000.121", "desc": "SCS PEBD LISO TRANSP EAX.000.121 (23,5 X 32 X 0,10)", "estrutura": "PEBD", "fat": 9498, "pct": 0.04, "pct_acum": 99.9, "pedidos": 1, "unidades": "Palmeiras de Goiás", "curva": "C"}, {"cod": "80000100992", "item_cliente": "EAX.000.121", "desc": "SCS PEBD LISO TRANSP EAX.000.121 (23,5 X 32 X 0,10)", "estrutura": "PEBD", "fat": 9498, "pct": 0.04, "pct_acum": 99.9, "pedidos": 1, "unidades": "Jaguapitã", "curva": "C"}, {"cod": "80000302437-01", "item_cliente": "EMB.J0E.284", "desc": "E284", "estrutura": "Outro", "fat": 8647, "pct": 0.04, "pct_acum": 99.9, "pedidos": 1, "unidades": "Jaguapitã", "curva": "C"}, {"cod": "80000101065", "item_cliente": "EAX.000.040", "desc": "CAPA PLÁSTICA PARA PALETE 100x120", "estrutura": "Outro", "fat": 7170, "pct": 0.03, "pct_acum": 100.0, "pedidos": 1, "unidades": "Jaguapitã", "curva": "C"}, {"cod": "80000101054", "item_cliente": "EMB.P00.014", "desc": "PEBD TRANSP LATERAL SIMPLES (55 X 70 X 0,007) - SACO LISO (MILHEIRO)(55X70X0)", "estrutura": "PEBD", "fat": 6927, "pct": 0.03, "pct_acum": 100.0, "pedidos": 1, "unidades": "Palmeiras de Goiás", "curva": "C"}, {"cod": "80000303079", "item_cliente": "", "desc": "SCS PEBD IMPR PIG LEITOSO GRILLER ME 900G CONGELADO (EMB.A0E.009) (16 X 39 X 0,0", "estrutura": "PEBD", "fat": 0, "pct": 0.0, "pct_acum": 100.0, "pedidos": 1, "unidades": "Arapongas", "curva": "C"}, {"cod": "80000302610", "item_cliente": "", "desc": "SCS PEBD IMPRE TRANSP SOBRECOXA S/ PELE JAGUAFRANGOS 2 KG (24X36X0,14)", "estrutura": "PEBD", "fat": 0, "pct": 0.0, "pct_acum": 100.0, "pedidos": 2, "unidades": "Palmeiras de Goiás", "curva": "C"}, {"cod": "80000100958", "item_cliente": "", "desc": "SCS PEBD LISO PIG.VERDE P/ CORTES 20 KG 051 (45X70X0,14)", "estrutura": "PEBD", "fat": 0, "pct": 0.0, "pct_acum": 100.0, "pedidos": 1, "unidades": "Palmeiras de Goiás", "curva": "C"}, {"cod": "80000302655-1", "item_cliente": "", "desc": "SCS PEBD IMPRE PIG AZUL PANT 2915C CMS FRANGO 20 KG 349 (46X74X0,15)", "estrutura": "PEBD", "fat": 0, "pct": 0.0, "pct_acum": 100.0, "pedidos": 1, "unidades": "Palmeiras de Goiás", "curva": "C"}, {"cod": "80000801055", "item_cliente": "", "desc": "FILME LAM IMPRE PE TRANSP+PE TRANSP MEIO DA ASA 700G 0102 (54,5X31X0,07)", "estrutura": "PE+PE Laminado", "fat": 0, "pct": 0.0, "pct_acum": 100.0, "pedidos": 1, "unidades": "Palmeiras de Goiás", "curva": "C"}, {"cod": "80000801027", "item_cliente": "EMB.G0I.140", "desc": "140 - FILME LAM IMPRE PE TRANSP+PE TRANSP COXINHA DA ASA IQF MI 700 G (54,5X31X0", "estrutura": "PE+PE Laminado", "fat": 0, "pct": 0.0, "pct_acum": 100.0, "pedidos": 1, "unidades": "Palmeiras de Goiás", "curva": "C"}, {"cod": "80000801068", "item_cliente": "", "desc": "FILME LAM IMPRE PE TRANSP+PE TRANSP FRANGO A PASSARINHO 700G 01-011.977 (54,5X31", "estrutura": "PE+PE Laminado", "fat": 0, "pct": 0.0, "pct_acum": 100.0, "pedidos": 1, "unidades": "Palmeiras de Goiás", "curva": "C"}, {"cod": "NOVO", "item_cliente": "", "desc": "EMBALAGEM POLIETILENO PACOTE BL ME 2KG (0229P) CONGELADO 24 X 36X 0,014", "estrutura": "Outro", "fat": 0, "pct": 0.0, "pct_acum": 100.0, "pedidos": 0, "unidades": "Palmeiras de Goiás", "curva": "C"}];
+
+// ── ABC TABLE ────────────────────────────────────────────────
+var filtroABC = 'todos';
+var buscaABC = '';
+
+function fmtMoney(v) {
+  if (!v || v === 0) return '—';
+  if (v >= 1000000) return 'R$' + (v/1000000).toFixed(1) + 'M';
+  if (v >= 1000)    return 'R$' + Math.round(v/1000) + 'K';
+  return 'R$' + v;
+}
+
+function cvBadge(c) {
+  if (c === 'A') return '<span class="cv-a">A</span>';
+  if (c === 'B') return '<span class="cv-b">B</span>';
+  return '<span class="cv-c">C</span>';
+}
+
+function renderABC() {
+  var q = buscaABC.toLowerCase();
+  var rows = ABC_DATA.filter(function(d) {
+    var mc = filtroABC === 'todos' || d.curva === filtroABC;
+    var mb = !q || d.cod.toLowerCase().indexOf(q) >= 0
+               || d.item_cliente.toLowerCase().indexOf(q) >= 0
+               || d.desc.toLowerCase().indexOf(q) >= 0;
+    return mc && mb;
+  });
+
+  var info = document.getElementById('abcInfo');
+  var body = document.getElementById('abcBody');
+  if (!info || !body) return;
+
+  info.textContent = 'Exibindo ' + rows.length + (rows.length === 1 ? ' item' : ' itens');
+  body.innerHTML = rows.map(function(d) {
+    return '<tr>'
+      + '<td>' + cvBadge(d.curva) + '</td>'
+      + '<td style="font-size:11px;white-space:nowrap;font-weight:600;color:#1A5FAD">' + d.cod + '</td>'
+      + '<td style="font-size:10px;white-space:nowrap;color:#6B6964">' + (d.item_cliente || '—') + '</td>'
+      + '<td style="font-size:11px">' + d.desc + '</td>'
+      + '<td><span style="font-size:10px;padding:1px 4px;background:#F7F6F3;border-radius:4px;white-space:nowrap">' + d.estrutura + '</span></td>'
+      + '<td class="num" style="white-space:nowrap;font-size:11px">' + fmtMoney(d.fat) + '</td>'
+      + '<td class="num" style="white-space:nowrap;font-size:11px">' + d.pct_acum + '%</td>'
+      + '<td class="num" style="font-size:11px">' + d.pedidos + '</td>'
+      + '<td style="font-size:10px;color:#6B6964">' + d.unidades + '</td>'
+      + '</tr>';
+  }).join('');
+}
+
+// Filtros ABC — event delegation (funciona no iOS)
+document.getElementById('abcFilters').addEventListener('click', function(e) {
+  var btn = e.target.closest('.abc-btn');
+  if (!btn) return;
+  filtroABC = btn.getAttribute('data-curva');
+  document.querySelectorAll('.abc-btn').forEach(function(b) { b.classList.remove('ativo'); });
+  btn.classList.add('ativo');
+  document.getElementById('abcSearch').value = '';
+  buscaABC = '';
+  renderABC();
+});
+
+// Busca ABC
+document.getElementById('abcSearch').addEventListener('input', function() {
+  buscaABC = this.value;
+  renderABC();
+});
+
+// ── CHART ────────────────────────────────────────────────────
+function initChart() {
+  var canvas = document.getElementById('chartM');
+  if (!canvas || typeof Chart === 'undefined') return;
+  var dados = [
+    ['fev/25',641],['mar/25',998],['abr/25',578],['mai/25',564],
+    ['jun/25',1039],['jul/25',770],['ago/25',713],['set/25',823],
+    ['out/25',902],['nov/25',1071],['dez/25',1497],
+    ['jan/26',1684],['fev/26',1228],['mar/26',1653],['abr/26',1529],['mai/26',2462]
+  ];
+  new Chart(canvas, {
+    type: 'bar',
+    data: {
+      labels: dados.map(function(d){ return d[0]; }),
+      datasets: [{
+        label: 'R$ mil',
+        data: dados.map(function(d){ return d[1]; }),
+        backgroundColor: dados.map(function(d){ return d[1] >= 1500 ? '#1A8C5C' : '#1A5FAD'; }),
+        borderRadius: 3,
+        borderSkipped: false
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { grid: { display: false }, ticks: { font: { size: 9 }, color: '#6B6964', maxRotation: 45 } },
+        y: { grid: { color: '#E2E0D8' }, ticks: { font: { size: 9 }, color: '#6B6964',
+          callback: function(v){ return 'R$' + v.toLocaleString('pt-BR'); }
+        }}
+      }
+    }
+  });
+}
+
+// Init after DOM ready
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', function() { renderABC(); initChart(); });
+} else {
+  renderABC(); initChart();
+}
+</script>
+</body>
+</html>
